@@ -7,7 +7,6 @@
 
 <section class="landing" aria-labelledby="landing-title">
 	<div class="hero">
-		<p class="eyebrow">Liberating Spaces · Lake Street, Minneapolis</p>
 		<h1 id="landing-title">
 			How do we liberate a space?
 			<i>How do we democratize information?</i>
@@ -19,35 +18,7 @@
 		</p>
 	</div>
 
-	<div class="doors">
-		<button class="door" type="button" onclick={() => onnavigate('map')}>
-			<span class="door-kicker">01 · Map</span>
-			<strong>Art on Lake Street</strong>
-			<span class="door-copy">Murals, performances, installations, and the places that hold them.</span>
-			<span class="door-arrow" aria-hidden="true">→</span>
-		</button>
-		<button class="door" type="button" onclick={() => onnavigate('network')}>
-			<span class="door-kicker">02 · Network</span>
-			<strong>Who connects the corridor</strong>
-			<span class="door-copy">The organizations and people whose relationships sustain the work.</span>
-			<span class="door-arrow" aria-hidden="true">→</span>
-		</button>
-		{#if googleFormUrl}
-			<a class="door" href={googleFormUrl} target="_blank" rel="noopener noreferrer">
-				<span class="door-kicker">03 · Contribute</span>
-				<strong>Add a place to the map</strong>
-				<span class="door-copy">Know a space that matters? Submit it and it appears on the map.</span>
-				<span class="door-arrow" aria-hidden="true">↗</span>
-			</a>
-		{:else}
-			<button class="door" type="button" onclick={() => onnavigate('about')}>
-				<span class="door-kicker">03 · About</span>
-				<strong>About the project</strong>
-				<span class="door-copy">Why we are mapping Lake Street, and who is doing it.</span>
-				<span class="door-arrow" aria-hidden="true">→</span>
-			</button>
-		{/if}
-	</div>
+	
 </section>
 
 <style>
