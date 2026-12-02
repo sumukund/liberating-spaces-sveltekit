@@ -12,7 +12,8 @@
 			Type: string;
 			Address: string;
 			description: string;
-			Year?: string | number;
+			YearStarted?: string | number;
+			YearCompleted?: string | number;
 			_index?: number;
 		};
 	};
@@ -43,7 +44,7 @@
 	);
 	function visiblePlaces() {
 		return places.filter((place) => {
-			const featureYear = Number(place.properties.Year);
+			const featureYear = Number(place.properties.YearStarted);
 			return !Number.isFinite(featureYear) || featureYear <= year;
 		});
 	}
@@ -163,7 +164,7 @@
 				id="map-year"
 				type="range"
 				min="1995"
-				max="2025"
+				max="2026"
 				step="1"
 				value={year}
 				oninput={(event) => activeYear.set(Number(event.currentTarget.value))}

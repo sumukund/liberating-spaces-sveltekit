@@ -93,8 +93,8 @@ export const individuals = [
 	},
 	
 	{
-		id: 'meena-natrajan',
-		name: 'Meena Natrajan',
+		id: 'meena-natarajan',
+		name: 'Meena Natarajan',
 		top8: ['Ismail Khalidi', 'Dipankar Mukherjee', 'Sir Curtis Kirby', 'Sandra Agustin']
 	},
 	{
