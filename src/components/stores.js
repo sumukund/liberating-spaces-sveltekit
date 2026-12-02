@@ -5,5 +5,7 @@ export const activePlaces = writable([]);
 export const selectedPlace = writable(null);
 export const focusPlace = writable(null);
 export const activeChapter = writable(0);
-// Latest year is selected by default; map features without a known year remain visible.
-export const activeYear = writable(2025);
+// The current year is selected by default so new form submissions are visible;
+// map features without a known year always remain visible.
+export const currentYear = new Date().getFullYear();
+export const activeYear = writable(currentYear);

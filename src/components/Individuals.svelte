@@ -1,162 +1,302 @@
 <script>
-    import * as d3 from 'd3';
-    import { onMount } from 'svelte';
-    import { individuals } from '#lib/individual_network_map.js';
+	/* eslint-disable svelte/prefer-svelte-reactivity -- D3 owns this chart's DOM, so these collections are intentionally not reactive. */
+	import * as d3 from 'd3';
+	import { onMount } from 'svelte';
+	import { individuals } from '#lib/individual_network_map.js';
 
-    let container;
+	let container;
+	let expandedCount = $state(0);
+	let collapseHandler;
+	const collapseAll = () => collapseHandler?.();
 
-    // Convert the entire array of individuals into a unified graph format
-    function toGraph(individualsData) {
-        const nodesMap = new Map();
-        const links = [];
+	const MAIN_COLOR = '#4e79a7';
+	const SUB_COLOR = '#f28e2c';
+	const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-        // Helper to check if a name belongs to a core individual and get their official ID
-        const getOrCreateNodeId = (name) => {
-            const matched = individualsData.find(
-                p => p.name.toLowerCase() === name.toLowerCase() || 
-                     p.id === name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-            );
-            if (matched) {
-                return matched.id;
-            }
-            return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        };
+	// Main nodes are the people in individual_network_map.js; sub points are the
+	// names in each person's top8 list. A name that matches another main person
+	// links the two main nodes instead of creating a sub point.
+	function toGraph(people) {
+		const idByKey = new Map();
+		for (const person of people) {
+			idByKey.set(person.id, person.id);
+			idByKey.set(person.name.toLowerCase(), person.id);
+		}
+		const resolveId = (name) => idByKey.get(name.toLowerCase()) ?? idByKey.get(slug(name)) ?? slug(name);
 
-        const addNode = (id, name, group) => {
-            if (!nodesMap.has(id)) {
-                nodesMap.set(id, { id, name, group });
-            }
-        };
+		const nodes = new Map();
+		const links = [];
+		const linkKeys = new Set();
+		for (const person of people) nodes.set(person.id, { id: person.id, name: person.name, main: true });
+		for (const person of people) {
+			for (const friendName of person.top8 ?? []) {
+				const id = resolveId(friendName);
+				if (id === person.id) continue;
+				if (!nodes.has(id)) nodes.set(id, { id, name: friendName, main: false });
+				const key = [person.id, id].sort().join('::');
+				if (linkKeys.has(key)) continue;
+				linkKeys.add(key);
+				links.push({ key, a: person.id, b: id, main: nodes.get(id).main, source: person.id, target: id });
+			}
+		}
+		return { nodes: [...nodes.values()], links };
+	}
 
-        // 1. Add all core individuals first
-        for (const person of individualsData) {
-            addNode(person.id, person.name, 'Individual');
-        }
+	onMount(() => {
+		const graph = toGraph(individuals);
+		const expanded = new Set();
+		const width = 928;
+		const height = 680;
+		const radius = (node) => (node.main ? 13 : 5);
+		const labelWidth = (node) => (node.main ? node.name.length * 7.9 + 18 : 0);
+		// Start the main nodes on a ring around the center rather than in a corner.
+		graph.nodes
+			.filter((node) => node.main)
+			.forEach((node, index, mains) => {
+				const angle = (index / mains.length) * 2 * Math.PI;
+				node.x = width / 2 + Math.cos(angle) * 220;
+				node.y = height / 2 + Math.sin(angle) * 200;
+			});
 
-        // 2. Add all top8 connections and handle friend nodes
-        for (const person of individualsData) {
-            if (person.top8 && Array.isArray(person.top8)) {
-                for (const friendName of person.top8) {
-                    const friendId = getOrCreateNodeId(friendName);
-                    const isCore = individualsData.some(p => p.id === friendId);
-                    
-                    addNode(friendId, friendName, isCore ? 'Individual' : 'Friend');
-                    links.push({ source: person.id, target: friendId, type: 'connection' });
-                }
-            }
-        }
+		const svg = d3
+			.select(container)
+			.append('svg')
+			.attr('viewBox', `0 0 ${width} ${height}`)
+			.attr('role', 'group')
+			.attr('aria-label', 'Individual network map')
+			.style('width', '100%')
+			.style('height', 'auto');
 
-        return {
-            nodes: Array.from(nodesMap.values()),
-            links
-        };
-    }
+		const linkLayer = svg.append('g').attr('fill', 'none');
+		const nodeLayer = svg.append('g');
 
-    onMount(() => {
-        const { nodes, links } = toGraph(individuals);
-        const width = 928;
-        const height = 680;
-        const nodeRadius = (node) => (node.group === 'Individual' ? 12 : 7);
-        const labelWidth = (node) => Math.min(width * 0.42, Math.max(36, node.name.length * 7));
-        
-        const svg = d3
-            .select(container)
-            .append('svg')
-            .attr('viewBox', `0 0 ${width} ${height} `)
-            .attr('role', 'img')
-            .attr('aria-label', `Complete Individual Network Map`)
-            .style('width', '100%')
-            .style('height', 'auto');
-
-        const color = d3.scaleOrdinal(d3.schemeTableau10);
-        
-        // Slightly adjusted force parameters to handle a larger network density
 		const simulation = d3
-			.forceSimulation(nodes)
-			.force('link', d3.forceLink(links).id((node) => node.id).distance(50))
-			.force('charge', d3.forceManyBody().strength(-350))
-			.force('center', d3.forceCenter(width / 2, height / 2))
-			.force('collide', d3.forceCollide((node) => nodeRadius(node) + 12));
-            
-        const link = svg
-            .append('g')
-            .attr('stroke-opacity', 0.6)
-            .selectAll('line')
-            .data(links)
-            .join('line')
-            .attr('stroke-width', 1.2)
-            .attr('stroke', '#cbd5e1');
+			.forceSimulation()
+			.force(
+				'link',
+				d3
+					.forceLink()
+					.id((node) => node.id)
+					.distance((link) => (link.main ? 150 : 48))
+					.strength((link) => (link.main ? 0.25 : 0.9))
+			)
+			.force('charge', d3.forceManyBody().strength((node) => (node.main ? -900 : -70)))
+			.force('x', d3.forceX(width / 2).strength(0.04))
+			.force('y', d3.forceY(height / 2).strength(0.06))
+			.force('collide', d3.forceCollide((node) => (node.main ? 30 : radius(node) + 4)))
+			.force('labels', labelCollide());
 
-        const node = svg
-            .append('g')
-            .selectAll('g')
-            .data(nodes)
-            .join('g')
-            .call(
-                d3
-                    .drag()
-                    .on('start', (event, d) => {
-                        if (!event.active) simulation.alphaTarget(0.3).restart();
-                        d.fx = d.x;
-                        d.fy = d.y;
-                    })
-                    .on('drag', (event, d) => {
-                        d.fx = event.x;
-                        d.fy = event.y;
-                    })
-                    .on('end', (event, d) => {
-                        if (!event.active) simulation.alphaTarget(0);
-                        d.fx = null;
-                        d.fy = null;
-                    })
-            );
+		// Pushes apart nodes whose boxes overlap. A main node's box includes its label,
+		// which extends to the right of the circle, so labels don't run into other nodes.
+		function labelCollide(strength = 0.6, padding = 6) {
+			let nodes = [];
+			const box = (node) => {
+				const r = radius(node);
+				return [node.x - r, node.y - Math.max(r, 10), node.x + r + labelWidth(node), node.y + Math.max(r, 10)];
+			};
+			function force() {
+				for (let i = 0; i < nodes.length; i += 1) {
+					const a = nodes[i];
+					const [ax1, ay1, ax2, ay2] = box(a);
+					for (let j = i + 1; j < nodes.length; j += 1) {
+						const b = nodes[j];
+						if (!a.main && !b.main) continue;
+						const [bx1, by1, bx2, by2] = box(b);
+						const overlapX = Math.min(ax2, bx2) - Math.max(ax1, bx1) + padding;
+						const overlapY = Math.min(ay2, by2) - Math.max(ay1, by1) + padding;
+						if (overlapX <= 0 || overlapY <= 0) continue;
+						// Separate along whichever axis needs the smaller move.
+						if (overlapY < overlapX) {
+							const push = (a.y < b.y ? -1 : 1) * overlapY * 0.5 * strength;
+							a.vy += push;
+							b.vy -= push;
+						} else {
+							const push = ((ax1 + ax2) / 2 < (bx1 + bx2) / 2 ? -1 : 1) * overlapX * 0.5 * strength;
+							a.vx += push;
+							b.vx -= push;
+						}
+					}
+				}
+			}
+			force.initialize = (all) => (nodes = all);
+			return force;
+		}
 
-        node
-            .append('circle')
-            .attr('r', nodeRadius)
-            .attr('fill', (d) => color(d.group))
-            .attr('stroke', 'white')
-            .attr('stroke-width', 1.5);
+		// A sub point is shown while any main node it belongs to is expanded.
+		const isLinkVisible = (link) => link.main || expanded.has(link.a);
+		const isNodeVisible = (node) => node.main || graph.links.some((link) => link.b === node.id && expanded.has(link.a));
 
-        node
-            .append('text')
-            .text((d) => d.name)
-            .attr('x', 10)
-            .attr('y', 3)
-            .attr('font-size', 11)
-            .attr('paint-order', 'stroke')
-            .attr('stroke', 'white')
-            .attr('stroke-width', 3)
-            .attr('stroke-linejoin', 'round')
-            .attr('textLength', (d) => labelWidth(d))
-            .attr('lengthAdjust', 'spacingAndGlyphs');
+		let linkSelection = linkLayer.selectAll('line');
+		let nodeSelection = nodeLayer.selectAll('g');
 
-        node.append('title').text((d) => `${d.name} · ${d.group}`);
+		function toggle(node) {
+			if (expanded.has(node.id)) expanded.delete(node.id);
+			else expanded.add(node.id);
+			update(node);
+		}
 
-        simulation.on('tick', () => {
-            // Keep node circles and their labels inside the SVG viewBox at every tick.
-            for (const d of nodes) {
-                const radius = nodeRadius(d);
-                d.x = Math.max(radius + 2, Math.min(width - labelWidth(d) - 16, d.x));
-                d.y = Math.max(radius + 3, Math.min(height - radius - 3, d.y));
-            }
-            link
-                .attr('x1', (d) => d.source.x)
-                .attr('y1', (d) => d.source.y)
-                .attr('x2', (d) => d.target.x)
-                .attr('y2', (d) => d.target.y);
-            node.attr('transform', (d) => `translate(${d.x},${d.y})`);
-        });
+		function update(origin) {
+			expandedCount = expanded.size;
+			const nodes = graph.nodes.filter(isNodeVisible);
+			const links = graph.links.filter(isLinkVisible);
+			// Newly revealed sub points start on the node that was clicked and spread out from it.
+			for (const node of nodes) {
+				if (!node.main && !node.shown && origin) {
+					node.x = origin.x + (Math.random() - 0.5) * 10;
+					node.y = origin.y + (Math.random() - 0.5) * 10;
+					node.vx = 0;
+					node.vy = 0;
+				}
+			}
+			for (const node of graph.nodes) node.shown = nodes.includes(node);
 
-        return () => simulation.stop();
-    });
+			linkSelection = linkLayer
+				.selectAll('line')
+				.data(links, (link) => link.key)
+				.join('line')
+				.attr('stroke', (link) => (link.main ? '#94a3b8' : '#f5b97a'))
+				.attr('stroke-width', (link) => (link.main ? 1.6 : 1.1))
+				.attr('stroke-opacity', 0.8);
+
+			nodeSelection = nodeLayer
+				.selectAll('g')
+				.data(nodes, (node) => node.id)
+				.join((enter) => {
+					const group = enter.append('g').attr('class', (node) => (node.main ? 'main' : 'sub'));
+					group
+						.append('circle')
+						.attr('r', radius)
+						.attr('fill', (node) => (node.main ? MAIN_COLOR : SUB_COLOR))
+						.attr('stroke', 'white')
+						.attr('stroke-width', 1.5);
+					group.append('title').text((node) => node.name);
+
+					const main = group.filter((node) => node.main);
+					main
+						.attr('tabindex', 0)
+						.attr('role', 'button')
+						.style('cursor', 'pointer')
+						.on('click', (_event, node) => toggle(node))
+						.on('keydown', (event, node) => {
+							if (event.key === 'Enter' || event.key === ' ') {
+								event.preventDefault();
+								toggle(node);
+							}
+						});
+					main
+						.append('text')
+						.attr('class', 'toggle-sign')
+						.attr('text-anchor', 'middle')
+						.attr('dy', '0.35em')
+						.attr('fill', 'white')
+						.attr('font-size', 16)
+						.attr('font-weight', 'bold')
+						.attr('pointer-events', 'none');
+					main
+						.append('text')
+						.text((node) => node.name)
+						.attr('x', radius({ main: true }) + 5)
+						.attr('dy', '0.35em')
+						.attr('font-size', 13)
+						.attr('fill', '#1f2937')
+						.attr('paint-order', 'stroke')
+						.attr('stroke', '#f3efe7')
+						.attr('stroke-width', 4)
+						.attr('stroke-linejoin', 'round')
+						.attr('pointer-events', 'none');
+					group.call(drag);
+					return group;
+				});
+
+			// Expanded main nodes show "−" and a dark ring; collapsed ones show "+".
+			nodeLayer
+				.selectAll('g.main')
+				.attr('aria-expanded', (node) => expanded.has(node.id))
+				.attr('aria-label', (node) => `${expanded.has(node.id) ? 'Hide' : 'Show'} ${node.name}'s connections`)
+				.call((group) => group.select('circle').attr('stroke', (node) => (expanded.has(node.id) ? '#1e3a5f' : 'white')).attr('stroke-width', (node) => (expanded.has(node.id) ? 3 : 1.5)))
+				.call((group) => group.select('.toggle-sign').text((node) => (expanded.has(node.id) ? '−' : '+')));
+
+			simulation.nodes(nodes);
+			simulation.force('link').links(links);
+			simulation.alpha(origin ? 0.5 : 1).restart();
+		}
+
+		const drag = d3
+			.drag()
+			.on('start', (event, node) => {
+				if (!event.active) simulation.alphaTarget(0.3).restart();
+				node.fx = node.x;
+				node.fy = node.y;
+			})
+			.on('drag', (event, node) => {
+				node.fx = event.x;
+				node.fy = event.y;
+			})
+			.on('end', (event, node) => {
+				if (!event.active) simulation.alphaTarget(0);
+				node.fx = null;
+				node.fy = null;
+			});
+
+		simulation.on('tick', () => {
+			// Keep circles and main-node labels inside the viewBox.
+			for (const node of simulation.nodes()) {
+				const r = radius(node);
+				node.x = Math.max(r + 2, Math.min(width - r - labelWidth(node) - 2, node.x));
+				node.y = Math.max(r + 2, Math.min(height - r - 2, node.y));
+			}
+			linkSelection
+				.attr('x1', (link) => link.source.x)
+				.attr('y1', (link) => link.source.y)
+				.attr('x2', (link) => link.target.x)
+				.attr('y2', (link) => link.target.y);
+			nodeSelection.attr('transform', (node) => `translate(${node.x},${node.y})`);
+		});
+
+		collapseHandler = () => {
+			expanded.clear();
+			update();
+		};
+		update();
+		return () => simulation.stop();
+	});
 </script>
 
-<div bind:this={container} class="network-chart"></div>
+<div class="network-chart">
+	{#if expandedCount > 0}
+		<button class="hide-all" type="button" onclick={() => collapseAll()}>Hide all connections</button>
+	{/if}
+	<div bind:this={container}></div>
+</div>
 
 <style>
-    .network-chart {
-        width: 100%;
-        overflow: hidden;
-    }
+	.network-chart {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+	}
+	.hide-all {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		padding: 6px 12px;
+		border: 1px solid #252922;
+		background: #f3efe7;
+		color: #252922;
+		font: inherit;
+		font-size: 12px;
+		cursor: pointer;
+	}
+	.hide-all:hover {
+		background: #252922;
+		color: #f3efe7;
+	}
+	.network-chart :global(g.main:focus-visible circle) {
+		outline: none;
+		stroke: #1e3a5f;
+		stroke-width: 3;
+	}
+	.network-chart :global(g.main:focus) {
+		outline: none;
+	}
 </style>

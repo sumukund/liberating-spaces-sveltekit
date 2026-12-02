@@ -4,6 +4,7 @@
 	import lakeStreetRaw from '#lib/assets/Lake Street Art Map.geojson?raw';
 	import { activeChapter, activePlaces, focusPlace, selectedPlace } from './stores.js';
 	import { firebasePlaces, watchPlaces } from '../lib/firebase.js';
+	import { formPlaces, googleFormUrl, watchFormPlaces } from '../lib/googleSheet.js';
 
 	type Place = {
 		type: 'Feature';
@@ -15,12 +16,16 @@
 			description: string;
 			_index?: number;
 			_id?: string;
+			_source?: string;
 		};
 	};
 	const source = JSON.parse(lakeStreetRaw) as {
 		features: Place[];
 	};
-	let places = $state<Place[]>(source.features);
+	// The bundled GeoJSON plus live records from Firebase and the Google Form responses sheet.
+	let cloudPlaces = $state.raw<Place[]>([]);
+	let sheetPlaces = $state.raw<Place[]>([]);
+	let places = $derived([...source.features, ...cloudPlaces, ...sheetPlaces]);
 	// Customize chapter copy and category matching here. The active chapter controls Map.svelte.
 	const chapters = [
 		{
@@ -102,18 +107,16 @@
 		focusPlace.set(place);
 	}
 	onMount(() => {
-		let cloudRecords: any[] = [];
-		let disposed = false;
-		const syncPlaces = () => {
-			const cloud = cloudRecords.map((record) => ({
+		const stopWatching = watchPlaces((error) => console.error('Unable to load Firebase map results:', error));
+		const stopStore = firebasePlaces.subscribe((items) => {
+			cloudPlaces = (items as any[]).map((record) => ({
 				type: 'Feature' as const,
 				geometry: { type: 'Point' as const, coordinates: record.coordinates ?? [-93.25, 44.948] as [number, number] },
 				properties: { Name: record.Name, Type: record.Type, Address: record.Address, description: record.description, _id: record.id }
 			}));
-			places = [...places.filter((place) => !place.properties._id), ...cloud];
-		};
-		const stopWatching = watchPlaces((error) => console.error('Unable to load Firebase map results:', error));
-		const stopStore = firebasePlaces.subscribe((items) => { cloudRecords = items as any[]; syncPlaces(); });
+		});
+		const stopSheet = watchFormPlaces((error) => console.error('Unable to load Google Form responses:', error));
+		const stopSheetStore = formPlaces.subscribe((items) => (sheetPlaces = items as Place[]));
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries)
@@ -125,7 +128,7 @@
 		listElement
 			.querySelectorAll<HTMLElement>('[data-chapter]')
 			.forEach((el) => observer.observe(el));
-		return () => { disposed = true; observer.disconnect(); stopWatching(); stopStore(); };
+		return () => { observer.disconnect(); stopWatching(); stopStore(); stopSheet(); stopSheetStore(); };
 	});
 </script>
 
@@ -135,6 +138,11 @@
 		<p class="intro-copy">
 			A map of the art, gathering places, and cultural spaces that make up the Lake Street corridor.
 		</p>
+		{#if googleFormUrl}
+			<a class="add-place" href={googleFormUrl} target="_blank" rel="noopener noreferrer"
+				>Add a place to the map ↗</a
+			>
+		{/if}
 		<a class="scroll-cue" href="#collection">scroll to explore</a>
 	</section>
 	<section class="chapters" id="collection" aria-label="Lake Street story chapters">
@@ -221,6 +229,19 @@
 		max-width: 360px;
 		color: #5a594f;
 		margin: 28px 0;
+	}
+	.add-place {
+		display: inline-block;
+		padding: 10px 16px;
+		background: var(--color-deep-space-blue);
+		color: #fffdf8;
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		text-decoration: none;
+	}
+	.add-place:hover,
+	.add-place:focus-visible {
+		background: var(--color-indigo-velvet);
 	}
 	.scroll-cue {
 		position: absolute;
