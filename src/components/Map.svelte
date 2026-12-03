@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { GeoJSONSource, Map as MapboxMapInstance } from 'mapbox-gl';
 	import 'mapbox-gl/dist/mapbox-gl.css';
-	import { activeChapter, activePlaces, activeYear, focusPlace, selectedPlace } from './stores.js';
+	import { activeChapter, activePlaces, activeYear, currentYear, focusPlace, selectedPlace } from './stores.js';
 
 	type Place = {
 		type: 'Feature';
@@ -24,7 +24,7 @@
 	let mapError = $state('');
 	let places = $state<Place[]>([]);
 	let selected: Place | null = $state(null);
-	let year = $state(2026);
+	let year = $state(currentYear);
 	const unsubscribePlaces = activePlaces.subscribe((value) => {
 		places = value as Place[];
 		updatePlaces();
@@ -164,12 +164,16 @@
 				id="map-year"
 				type="range"
 				min="1995"
+<<<<<<< HEAD
 				max="2026"
+=======
+				max={currentYear}
+>>>>>>> 12ca42b12e5e69ec1f683016ca37adcb4548e4d6
 				step="1"
 				value={year}
 				oninput={(event) => activeYear.set(Number(event.currentTarget.value))}
 			/>
-			<div class="year-range"><span>1995</span><span>2026</span></div>
+			<div class="year-range"><span>1995</span><span>{currentYear}</span></div>
 		</div>
 		<div class="map-caption">
 			{visiblePlaces().length} locations through {year} <span>·</span> Lake Street, Minneapolis

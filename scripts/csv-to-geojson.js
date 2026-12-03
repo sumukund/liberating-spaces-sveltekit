@@ -2,55 +2,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
-
-function parseCsv(text) {
-	const rows = [];
-	let row = [];
-	let field = '';
-	let quoted = false;
-
-	for (let i = 0; i < text.length; i += 1) {
-		const char = text[i];
-		if (quoted) {
-			if (char === '"' && text[i + 1] === '"') {
-				field += '"';
-				i += 1;
-			} else if (char === '"') {
-				quoted = false;
-			} else {
-				field += char;
-			}
-		} else if (char === '"' && field.length === 0) {
-			quoted = true;
-		} else if (char === ',') {
-			row.push(field);
-			field = '';
-		} else if (char === '\n' || char === '\r') {
-			if (char === '\r' && text[i + 1] === '\n') i += 1;
-			row.push(field);
-			if (row.some((value) => value.trim() !== '')) rows.push(row);
-			row = [];
-			field = '';
-		} else {
-			field += char;
-		}
-	}
-
-	if (field.length || row.length) {
-		row.push(field);
-		if (row.some((value) => value.trim() !== '')) rows.push(row);
-	}
-	if (quoted) throw new Error('CSV contains an unclosed quoted field.');
-	if (rows.length === 0) return [];
-
-	const headers = rows[0].map((header) => header.trim().replace(/^\uFEFF/, ''));
-	return rows.slice(1).map((values, index) => {
-		if (values.length > headers.length) {
-			throw new Error(`CSV row ${index + 2} has more values than the header.`);
-		}
-		return Object.fromEntries(headers.map((header, column) => [header, (values[column] ?? '').trim()]));
-	});
-}
+import { parseCsv } from '../src/lib/csv.js';
 
 export function csvToGeoJson(csv, { name = 'CSV import' } = {}) {
 	const records = parseCsv(csv);

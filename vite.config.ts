@@ -8,7 +8,10 @@ export default defineConfig(({ mode }) => {
 	return {
 	base: 'https://github.com/sumukund/liberating-spaces', // Replace with your exact GitHub repository name
 	define: {
-		'process.env.MAPBOX_API_KEY': JSON.stringify(env.MAPBOX_API_KEY)
+		'process.env.MAPBOX_API_KEY': JSON.stringify(env.MAPBOX_API_KEY),
+		// Google Form responses sheet and the form itself; see README.md.
+		'process.env.GOOGLE_SHEET_URL': JSON.stringify(env.GOOGLE_SHEET_URL ?? ''),
+		'process.env.GOOGLE_FORM_URL': JSON.stringify(env.GOOGLE_FORM_URL ?? '')
 	},
 	plugins: [
 		tailwindcss(),
