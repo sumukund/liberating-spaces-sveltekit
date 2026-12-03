@@ -164,7 +164,6 @@
 				id="map-year"
 				type="range"
 				min="1995"
-				max="2026"
 				max={currentYear}
 				step="1"
 				value={year}
