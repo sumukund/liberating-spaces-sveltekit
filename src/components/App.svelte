@@ -1,33 +1,10 @@
-<!-- <script lang="ts">
-	import List from './List.svelte';
-	import Map from './Map.svelte';
-	import Network from './Network.svelte';
-	import MapResultForm from './MapResultForm.svelte';
-	import Individuals from './Individuals.svelte';
-</script>
-
-
-	<div class="network"><Network /></div>
-	<div class='network'><Individuals /></div>
-<style>
-	:global(*) { box-sizing: border-box; }
-	:global(html) { scroll-behavior: smooth; background: #f3efe7; }
-	:global(body) { margin: 0; color: #252922; font-family: 'Courier New', Courier, monospace; }
-	.network { max-width: 928px; max-height: auto; margin: auto; display: flex; background:  #f3efe7;  }
-
-	.map-page { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 40% 60%; align-items: stretch; background: #f3efe7; }
-	.pane { min-width: 0; }
-	@media (max-width: 760px) { .map-page { display: flex; flex-direction: column-reverse; } .map-pane { width: 100%; height: 42vh; position: sticky; top: 0; z-index: 5; } .list-pane { width: 100%; } }
-</style> -->
 
 <script lang="ts">
 	import List from './List.svelte';
 	import Map from './Map.svelte';
 	import Network from './Network.svelte';
-	import MapResultForm from './MapResultForm.svelte';
 	import Individuals from './Individuals.svelte';
 	import Landing from './Landing.svelte';
-
 	type Page = 'home' | 'map' | 'network' | 'about';
 	const pages: { id: Page; label: string }[] = [
 		{ id: 'home', label: 'Home' },
@@ -61,7 +38,6 @@
 <div class="map-page">
 	<section class="pane list-pane"><List /></section>
 	<section class="pane map-pane"><Map /></section>
-	<section class="form">	<MapResultForm /></section>
 
 </div>
 {:else if currentPage === 'network'}
@@ -90,35 +66,35 @@
 	.navbar {
 		display: flex;
 		justify-content: center;
-		background: #252922;
+		background:var(--color-bg);
 		padding: 1rem;
 	}
 	.navbar button {
 		margin: 0 1rem;
 		padding: 0.5rem 1rem;
-		color: #f3efe7;
-		background: #252922;
-		border: 1px solid #f3efe7;
+		color: var(--color-text-inverse);
+		background:var(--color-bg);
+		border: 1px solid var(--color-text-inverse);
 		cursor: pointer;
 	}
 	.navbar button:hover,
 	.navbar button.active {
-		background: #f3efe7;
-		color: #252922;
+		background: var(--color-text-inverse);
+		color:var(--color-bg);
 	}
 	.network-page { max-width: 1000px; margin: auto; padding: 32px 16px 64px; }
-	.network-page h2 { font: 400 32px Georgia, serif; letter-spacing: -0.02em; margin: 24px 0 8px; }
-	.network-hint { font-size: 13px; line-height: 1.6; color: #4b4f46; margin: 0 0 8px; }
+	.network-page h2 {letter-spacing: -0.02em; margin: 24px 0 8px; }
+	.network-hint { font-size: 13px; line-height: 1.6; color: var(--color-primary-hover); margin: 0 0 8px; }
 	.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
-	.dot-main { background: #4e79a7; }
-	.dot-sub { background: #f28e2c; }
+	.dot-main { background: var(--color-primary);}
+	.dot-sub { background: var(--color-primary-hover);}
 	@media (max-width: 520px) { .navbar { flex-wrap: wrap; padding: 0.75rem 0.5rem; } .navbar button { margin: 0 0.25rem; padding: 0.5rem 0.65rem; } }
 :global(*) { box-sizing: border-box; }
-	:global(html) { scroll-behavior: smooth; background: #f3efe7; }
-	:global(body) { margin: 0; color: #252922; font-family: 'Courier New', Courier, monospace; }
-	.network { max-width: 928px; max-height: auto; margin: auto; display: flex; background:  #f3efe7;  }
+	:global(html) { scroll-behavior: smooth; background: var(--color-text-inverse); }
+	:global(body) { margin: 0; color:var(--color-bg); }
+	.network { max-width: 928px; max-height: auto; margin: auto; display: flex; background:  var(--color-text-inverse);  }
 
-	.map-page { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 40% 60%; align-items: stretch; background: #f3efe7; }
+	.map-page { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 40% 60%; align-items: stretch; background: var(--color-text-inverse); }
 	.pane { min-width: 0; }
 	@media (max-width: 760px) { .map-page { display: flex; flex-direction: column-reverse; } .map-pane { width: 100%; height: 42vh; position: sticky; top: 0; z-index: 5; } .list-pane { width: 100%; } }
 </style>

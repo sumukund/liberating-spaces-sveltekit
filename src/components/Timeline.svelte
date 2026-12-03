@@ -4,7 +4,10 @@
 	import { timelineData as timelineEntries } from './timeline-data.js';
 
 	type TimelineItem = { date: Date; label: string; description: string };
-	const timelineData: TimelineItem[] = timelineEntries.map((item) => ({ ...item, date: new Date(item.date) }));
+	const timelineData: TimelineItem[] = timelineEntries.map((item) => ({
+		...item,
+		date: new Date(item.date)
+	}));
 	const margin = { left: 54, right: 54 };
 	let currentStep = $state(0);
 	let width = $state(640);
@@ -69,7 +72,6 @@
 						>{item.date.getFullYear()}</text
 					>
 					<img src={item.image} alt="" width="0" height="0" style="display: none" />
-
 				{/each}
 			</svg>
 			<div class="graphic-caption">1990 <span>—</span> Today</div>
@@ -82,7 +84,6 @@
 					data-step={i}
 					aria-current={currentStep === i ? 'step' : undefined}
 				>
-					<p class="eyebrow">{item.date.getFullYear()}</p>
 					<h2>{item.label}</h2>
 					<p>{item.description}</p>
 					<time datetime={item.date.toISOString().slice(0, 10)}
@@ -107,28 +108,17 @@
 		padding: 100px max(8vw, 24px) 65px;
 		border-top: 1px solid var(--color-lavender-veil);
 	}
-	.eyebrow {
-		font-size: 9px;
-		letter-spacing: 0.17em;
-		font-weight: bold;
-		color: var(--color-vintage-lavender);
-		margin: 0 0 18px;
-	}
 	.timeline-heading h1 {
-		font:
-			400 clamp(48px, 7vw, 88px)/0.96 Georgia,
-			serif;
 		letter-spacing: -0.055em;
 		margin: 0;
 	}
 	.timeline-heading h1 i {
-		font-weight: 400;
-		color: var(--color-vintage-lavender);
+		color: var(--color-text-muted);
 	}
 	.intro {
 		max-width: 450px;
 		font:
-			16px/1.7 Georgia,
+			16px/1.7 inherit,
 			serif;
 		color: #65645a;
 		margin: 24px 0 0;
@@ -172,7 +162,7 @@
 			fill 0.35s;
 	}
 	.graphic-pane circle.active {
-		fill: var(--color-vintage-lavender);
+		fill: var(--color-bg);
 	}
 	.graphic-pane circle.visited {
 		fill: #597968;
@@ -180,7 +170,7 @@
 	.year {
 		fill: #55564e;
 		font:
-			600 12px Arial,
+			600 12px inherit,
 			sans-serif;
 	}
 	.graphic-caption {
@@ -192,7 +182,7 @@
 		color: #78766c;
 	}
 	.graphic-caption span {
-		color: var(--color-vintage-lavender);
+		color: var(--color-bg);
 		padding: 0 6px;
 	}
 	.narrative-pane {
@@ -213,22 +203,14 @@
 	}
 	.step h2 {
 		font:
-			400 clamp(34px, 4vw, 56px)/1.05 Georgia,
+			400 clamp(34px, 4vw, 56px)/1.05 inherit,
 			serif;
 		letter-spacing: -0.04em;
 		margin: 0 0 18px;
 	}
-	.step > p:not(.eyebrow) {
-		max-width: 440px;
-		font:
-			17px/1.75 Georgia,
-			serif;
-		color: #65645a;
-		margin: 0;
-	}
 	.step time {
 		font-size: 11px;
-		color: var(--color-vintage-lavender);
+		color: var(--color-bg);
 		margin-top: 24px;
 	}
 	@media (max-width: 760px) {

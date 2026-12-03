@@ -43,12 +43,6 @@
       "skillPath": "skills/firebase-data-connect-basics/SKILL.md",
       "computedHash": "8643db563b7d2dd6e3c9dad73862b8fed4410555fac6a33b530b53d2cab8ba85"
     },
-    "firebase-firestore": {
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/firebase-firestore/SKILL.md",
-      "computedHash": "7be20dbc227195b25d577f660932c7efe8b3df55b336f26c9d1a556cc3db411f"
-    },
     "firebase-hosting-basics": {
       "source": "firebase/agent-skills",
       "sourceType": "github",
@@ -66,12 +60,6 @@
       "sourceType": "github",
       "skillPath": "skills/firebase-security-rules-auditor/SKILL.md",
       "computedHash": "3f3b4207c2a0243fce4395c4c6597c1811d2d9890274045ec6554e298d7246ba"
-    },
-    "firestore-rules-creation": {
-      "source": "firebase/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/firestore-rules-creation/SKILL.md",
-      "computedHash": "c69dbffa4ad5165ed6dff2da79b8fc9bb96272b2cea0a90b32372845c93f5946"
     },
     "xcode-project-setup": {
       "source": "firebase/agent-skills",

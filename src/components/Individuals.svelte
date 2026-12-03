@@ -6,8 +6,26 @@
 
 	let container;
 	let expandedCount = $state(0);
+	let hoverCard = $state(null);
 	let collapseHandler;
 	const collapseAll = () => collapseHandler?.();
+	function showHoverCard(event, node, graph) {
+		const bounds = container.getBoundingClientRect();
+		const neighbors = graph.links
+			.filter((link) => link.a === node.id || link.b === node.id)
+			.map((link) => graph.nodes.find((candidate) => candidate.id === (link.a === node.id ? link.b : link.a))?.name)
+			.filter(Boolean);
+		const listedBy = graph.links.find((link) => link.b === node.id)?.a;
+		const listedByName = graph.nodes.find((candidate) => candidate.id === listedBy)?.name;
+		hoverCard = {
+			name: node.name,
+			detail: node.main
+				? `${neighbors.length} listed connection${neighbors.length === 1 ? '' : 's'}`
+				: listedByName ? `Listed by ${listedByName}` : 'Listed connection',
+			x: Math.min(event.clientX - bounds.left + 14, bounds.width - 220),
+			y: Math.max(8, event.clientY - bounds.top - 16)
+		};
+	}
 
 	const MAIN_COLOR = '#4e79a7';
 	const SUB_COLOR = '#f28e2c';
@@ -169,7 +187,10 @@
 						.attr('fill', (node) => (node.main ? MAIN_COLOR : SUB_COLOR))
 						.attr('stroke', 'white')
 						.attr('stroke-width', 1.5);
-					group.append('title').text((node) => node.name);
+					group
+						.on('pointerenter', (event, node) => showHoverCard(event, node, graph))
+						.on('pointermove', (event, node) => showHoverCard(event, node, graph))
+						.on('pointerleave', () => (hoverCard = null));
 
 					const main = group.filter((node) => node.main);
 					main
@@ -263,6 +284,12 @@
 </script>
 
 <div class="network-chart">
+	{#if hoverCard}
+		<div class="hover-card" style:left="{hoverCard.x}px" style:top="{hoverCard.y}px" aria-hidden="true">
+			<strong>{hoverCard.name}</strong>
+			<span>{hoverCard.detail}</span>
+		</div>
+	{/if}
 	{#if expandedCount > 0}
 		<button class="hide-all" type="button" onclick={() => collapseAll()}>Hide all connections</button>
 	{/if}
@@ -291,6 +318,20 @@
 		background: #252922;
 		color: #f3efe7;
 	}
+	.hover-card {
+		position: absolute;
+		z-index: 2;
+		max-width: 220px;
+		padding: 12px 14px;
+		border: 1px solid #d6c8b4;
+		border-radius: 10px;
+		background: #fffdf8;
+		box-shadow: 0 8px 24px #25292224;
+		pointer-events: none;
+	}
+	.hover-card strong, .hover-card span { display: block; }
+	.hover-card strong { color: #252922; }
+	.hover-card span { margin-top: 5px; font-size: 11px; color: #68665e; }
 	.network-chart :global(g.main:focus-visible circle) {
 		outline: none;
 		stroke: #1e3a5f;

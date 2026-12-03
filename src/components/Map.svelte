@@ -153,7 +153,6 @@
 				<button class="close" aria-label="Close details" onclick={() => selectedPlace.set(null)}
 					>×</button
 				>
-				<p class="eyebrow">{selected.properties.Type} </p>
 				<h2>{selected.properties.Name}</h2>
 				<p>{selected.properties.Address}</p>
 			</article>{/if}
@@ -236,7 +235,7 @@
 	}
 	.year-control strong {
 		font:
-			22px Georgia,
+			22px,
 			serif;
 		color: #a44735;
 		letter-spacing: 0;
@@ -264,16 +263,9 @@
 		box-shadow: 0 5px 25px #29271e25;
 		max-width: 290px;
 	}
-	.eyebrow {
-		font-size: 9px;
-		letter-spacing: 0.14em;
-		font-weight: bold;
-		color: #a44735;
-		margin: 0 0 10px;
-	}
 	.popup h2 {
 		font:
-			23px Georgia,
+			23px,
 			serif;
 		margin: 0 0 8px;
 	}

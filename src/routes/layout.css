@@ -4,12 +4,47 @@
 
 @theme {
     
-        /* CSS HSL */
-        --color-lavender-veil: hsla(279, 48%, 89%, 1);
-        --color-thistle: hsla(318, 21%, 78%, 1);
-        --color-vintage-lavender: hsla(296, 26%, 53%, 1);
-        --color-indigo-velvet: hsla(266, 39%, 31%, 1);
-        --color-deep-space-blue: hsla(207, 62%, 15%, 1);
+
+        --color-primary: #63adb0;
+        --color-primary-hover: #6487b0;
+        --color-secondary: #9e2491;
+
+        --color-bg: #b0d7c5;
+        --color-surface: #b2d5d7;
+        --color-border: #b1c3d9;
+
+        /* Typography */
+        --color-text: #000000;
+        --color-text-muted: #63b08d;
+        --color-text-inverse: #ffffff;
     
 }
+        	@font-face {
+        	        font-family: 'Source Sans 3';
+        	        src: url('/fonts/SourceSans3-Regular.woff2') format('woff2'),
+        	                url('/fonts/SourceSans3-Regular.woff') format('woff'),
+                                url('/fonts/SourceSans3-Regular.ttf') format('truetype'),
+                                url('/fonts/SourceSans3-Regular.eot') format('embedded-opentype');
+        	        font-weight: 400;
+        	        font-style: normal;
+        	}
+                                                        	@font-face {
+                                                        	        font-family: 'Source Sans 3';
+                                                        	        src: url('/fonts/SourceSans3-Bold.woff2') format('woff2'),
+                                                        	                url('/fonts/SourceSans3-Bold.woff') format('woff'),
+                                                        	                url('/fonts/SourceSans3-Bold.ttf') format('truetype'),
+                                                        	                url('/fonts/SourceSans3-Bold.eot') format('embedded-opentype');
+                                                        	        font-weight: 800;
+                                                        	        font-style: bold;
+                                                                        font-size: xx-large
+                                                        	}
 
+                                @layer base {
+                                        h1 {
+                                                @apply text-4xl font-bold;
+                                        }
+                
+                                        h2 {
+                                                @apply text-2xl font-semibold;
+                                        }
+                                }

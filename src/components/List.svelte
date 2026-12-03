@@ -3,7 +3,6 @@
 	import { get } from 'svelte/store';
 	import lakeStreetRaw from '#lib/assets/Lake Street Art Map.geojson?raw';
 	import { activeChapter, activePlaces, focusPlace, selectedPlace } from './stores.js';
-	import { firebasePlaces, watchPlaces } from '../lib/firebase.js';
 	import { formPlaces, googleFormUrl, watchFormPlaces } from '../lib/googleSheet.js';
 
 	type Place = {
@@ -22,10 +21,9 @@
 	const source = JSON.parse(lakeStreetRaw) as {
 		features: Place[];
 	};
-	// The bundled GeoJSON plus live records from Firebase and the Google Form responses sheet.
-	let cloudPlaces = $state.raw<Place[]>([]);
+	// The bundled GeoJSON plus responses submitted through the Google Form.
 	let sheetPlaces = $state.raw<Place[]>([]);
-	let places = $derived([...source.features, ...cloudPlaces, ...sheetPlaces]);
+	let places = $derived([...source.features, ...sheetPlaces]);
 	// Customize chapter copy and category matching here. The active chapter controls Map.svelte.
 	const chapters = [
 		{
@@ -42,7 +40,7 @@
 			text: 'Community assemblies and meetings regularly take place in the shared spaces along the corridor, cementing Lake Street as a place for people to gather.  ',
 			filter: (p: Place) => /gatherings/i.test(p.properties.Type)
 		},
-				{
+		{
 			id: 'events',
 			kicker: 'Events',
 			title: 'Community thrives together',
@@ -57,7 +55,7 @@
 			filter: (p: Place) =>
 				/installation|sculpture|exhibition|public art|mural/i.test(p.properties.Type)
 		},
-				{
+		{
 			id: 'installations',
 			kicker: 'Installations',
 			title: 'Art for Lake Street',
@@ -73,27 +71,30 @@
 			filter: (p: Place) =>
 				!/event|performance|installation|sculpture|exhibition|mural/i.test(p.properties.Type)
 		},
-				{
+		{
 			id: 'murals',
 			kicker: 'Murals',
 			title: 'Street art and visible culture on Lake Street',
 			text: 'Murals that brighten the neighborhood and showcase the diversity of culture in Minnesota.',
-			filter: (p: Place) =>
-				/mural/i.test(p.properties.Type)
+			filter: (p: Place) => /mural/i.test(p.properties.Type)
 		}
 	];
 	let listElement: HTMLElement;
 	let search = $state('');
 	let typeFilter = $state('All types');
 	let statusFilter = $state('All statuses');
-	let types = $derived(['All types', ...new Set(places.map((p) => p.properties.Type).filter(Boolean))]);
+	let types = $derived([
+		'All types',
+		...new Set(places.map((p) => p.properties.Type).filter(Boolean))
+	]);
 	let visiblePlaces = $derived(
 		places.filter((p) => {
 			const q = search.toLowerCase();
 			return (
 				chapters[$activeChapter].filter(p) &&
 				(!q || `${p.properties.Name} ${p.properties.Address}`.toLowerCase().includes(q)) &&
-				(typeFilter === 'All types' || p.properties.Type === typeFilter) 			);
+				(typeFilter === 'All types' || p.properties.Type === typeFilter)
+			);
 		})
 	);
 	$effect(() => {
@@ -107,15 +108,9 @@
 		focusPlace.set(place);
 	}
 	onMount(() => {
-		const stopWatching = watchPlaces((error) => console.error('Unable to load Firebase map results:', error));
-		const stopStore = firebasePlaces.subscribe((items) => {
-			cloudPlaces = (items as any[]).map((record) => ({
-				type: 'Feature' as const,
-				geometry: { type: 'Point' as const, coordinates: record.coordinates ?? [-93.25, 44.948] as [number, number] },
-				properties: { Name: record.Name, Type: record.Type, Address: record.Address, description: record.description, _id: record.id }
-			}));
-		});
-		const stopSheet = watchFormPlaces((error) => console.error('Unable to load Google Form responses:', error));
+		const stopSheet = watchFormPlaces((error) =>
+			console.error('Unable to load Google Form responses:', error)
+		);
 		const stopSheetStore = formPlaces.subscribe((items) => (sheetPlaces = items as Place[]));
 		const observer = new IntersectionObserver(
 			(entries) => {
@@ -128,7 +123,11 @@
 		listElement
 			.querySelectorAll<HTMLElement>('[data-chapter]')
 			.forEach((el) => observer.observe(el));
-		return () => { observer.disconnect(); stopWatching(); stopStore(); stopSheet(); stopSheetStore(); };
+		return () => {
+			observer.disconnect();
+			stopSheet();
+			stopSheetStore();
+		};
 	});
 </script>
 
@@ -151,7 +150,6 @@
 				data-chapter={i}
 				class:active={$activeChapter === i}
 			>
-				<p class="eyebrow">{chapter.kicker}</p>
 				<h2>{chapter.title}</h2>
 				<p class="chapter-copy">{chapter.text}</p>
 				<span class="chapter-count">{places.filter(chapter.filter).length} locations</span>
@@ -164,67 +162,21 @@
 		min-width: 0;
 		background: var(--color-lavender-veil);
 	}
-	.topbar {
-		height: 82px;
-		padding: 0 28px;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		border-bottom: 1px solid var(--color-thistle);
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		color: inherit;
-		text-decoration: none;
-	}
-	.brand strong,
-	.brand small {
-		display: block;
-	}
-	.brand strong {
-		font:
-			600 15px Courier,
-			monospace;
-	}
-	.brand small {
-		font-size: 10px;
-		color: #79796e;
-		margin-top: 4px;
-	}
-	.about-link {
-		color: inherit;
-		text-decoration: none;
-		font-size: 12px;
-	}
 	.intro {
 		min-height: 570px;
 		padding: 100px 11% 75px;
 		position: relative;
-		background: var(--color-vintage-lavender);
-	}
-	.eyebrow {
-		font-size: 9px;
-		letter-spacing: 0.17em;
-		font-weight: bold;
-		color: var(--color-deep-space-blue);
-		margin: 0 0 20px;
+		background: var(--color-bg);
 	}
 	.intro h1 {
-		font:
-			400 clamp(50px, 6.2vw, 88px)/0.95 Georgia,
-			serif;
 		letter-spacing: -0.055em;
 		margin: 0;
 	}
 	.intro h1 i {
-		color: var(--color-deep-space-blue);
-		font-weight: 400;
 	}
 	.intro-copy {
 		font:
-			16px/1.65 Georgia,
+			16px/1.65,
 			serif;
 		max-width: 360px;
 		color: #5a594f;
@@ -265,14 +217,14 @@
 	}
 	.chapter h2 {
 		font:
-			400 clamp(38px, 4.6vw, 64px)/1.04 Georgia,
+			400 clamp(38px, 4.6vw, 64px)/1.04,
 			serif;
 		letter-spacing: -0.04em;
 		margin: 0 0 22px;
 	}
 	.chapter-copy {
 		font:
-			17px/1.7 Georgia,
+			17px/1.7,
 			serif;
 		color: #65645a;
 		max-width: 410px;
@@ -284,118 +236,7 @@
 		color: var(--color-deep-space-blue);
 		margin-top: 34px;
 	}
-	.directory {
-		padding: 80px 8%;
-		background: #f8f5ed;
-	}
-	.directory-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		border-bottom: 1px solid var(--color-thistle);
-		padding-bottom: 20px;
-	}
-
-	.directory-head h2 {
-		font:
-			38px Georgia,
-			serif;
-		margin: 0;
-	}
-	.directory-head > span {
-		font-size: 12px;
-		color: var(--color-deep-space-blue);
-	}
-	.filters {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 10px;
-		padding: 20px 0;
-	}
-	.filters label {
-		display: flex;
-		flex-direction: column;
-		gap: 7px;
-		font-size: 10px;
-		color: var(--color-deep-space-blue);
-	}
-	.filters label:first-child {
-		grid-column: span 2;
-	}
-	.filters input,
-	.filters select {
-		font: 13px Arial;
-		border: 1px solid var(--color-thistle);
-		background: #fffdf8;
-		padding: 11px;
-		color: #333;
-		min-width: 0;
-	}
-	.place-grid {
-		border-top: 1px solid var(--color-thistle);
-	}
-	.place-card {
-		width: 100%;
-		display: flex;
-		align-items: flex-start;
-		gap: 10px;
-		text-align: left;
-		padding: 16px 5px;
-		border: 0;
-		border-bottom: 1px solid var(--color-thistle);
-		background: transparent;
-		cursor: pointer;
-		color: inherit;
-	}
-	.place-card:hover {
-		background: #eee9de;
-	}
-	.place-card > span:nth-child(2) {
-		flex: 1;
-	}
-	.place-card strong,
-	.place-card small,
-	.place-card em {
-		display: block;
-	}
-	.place-card strong {
-		font:
-			16px Georgia,
-			serif;
-	}
-	.place-card small {
-		font-size: 10px;
-		color: var(--color-deep-space-blue);
-		margin-top: 5px;
-	}
-	.place-card em {
-		font-style: normal;
-		font-size: 9px;
-		color: var(--color-deep-space-blue);
-		margin-top: 8px;
-	}
-	.place-dot {
-		width: 8px;
-		height: 8px;
-		flex: none;
-		border-radius: 50%;
-		margin-top: 5px;
-		background: var(--color-indigo-velvet);
-	}
-	.place-dot[data-status='Present'] {
-		background: #16856b;
-	}
-	.place-dot[data-status='Future'] {
-		background: #7450b8;
-	}
-	.arrow {
-		color: var(--color-deep-space-blue);
-	}
 	@media (max-width: 760px) {
-		.topbar {
-			height: 68px;
-			padding: 0 18px;
-		}
 		.intro {
 			min-height: 450px;
 			padding: 78px 9% 60px;
