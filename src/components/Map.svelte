@@ -93,6 +93,13 @@
 			});
 			map.addControl(new mapboxgl.NavigationControl(), 'top-right');
 			map.on('load', () => {
+				const themeColor = (name: string) =>
+					getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+				const eventColor = themeColor('--color-primary');
+				const artColor = themeColor('--color-secondary');
+				const organizationColor = themeColor('--color-primary-hover');
+				const mutedColor = themeColor('--color-text-muted');
+				const inverseColor = themeColor('--color-text-inverse');
 				map.addSource('art-places', {
 					type: 'geojson',
 					data: { type: 'FeatureCollection', features: places }
@@ -106,17 +113,17 @@
 						'circle-color': [
 							'match',
 							['get', 'Type'],
-							'Event', '#a44735',
-							'Performance', '#a44735',
-							'Installation', '#c0783d',
-							'Sculpture', '#c0783d',
-							'Exhibition', '#c0783d',
-							'Art Organization', '#526b58',
-							'Cultural Organization', '#526b58',
-							'Community Center', '#526b58',
-							'#62666a'
+							'Event', eventColor,
+							'Performance', eventColor,
+							'Installation', artColor,
+							'Sculpture', artColor,
+							'Exhibition', artColor,
+							'Art Organization', organizationColor,
+							'Cultural Organization', organizationColor,
+							'Community Center', organizationColor,
+							mutedColor
 						],
-						'circle-stroke-color': '#fffaf2',
+						'circle-stroke-color': inverseColor,
 						'circle-stroke-width': 2
 					}
 				});
@@ -183,7 +190,7 @@
 		top: 0;
 		min-width: 0;
 		align-self: start;
-		background: #e6e2d7;
+		background: var(--color-surface);
 	}
 	.map-sticky {
 		height: 100%;
@@ -199,8 +206,8 @@
 		inset: 0;
 		display: grid;
 		place-items: center;
-		background: #e6e2d7;
-		color: #777;
+		background: var(--color-surface);
+		color: var(--color-text-muted);
 		font-size: 13px;
 	}
 	.map-caption {
@@ -209,11 +216,11 @@
 		bottom: 20px;
 		font-size: 10px;
 		letter-spacing: 0.04em;
-		color: #615f54;
+		color: var(--color-text-muted);
 	}
 	.map-caption span {
 		padding: 0 5px;
-		color: #a44735;
+		color: var(--color-primary);
 	}
 	.year-control {
 		position: absolute;
@@ -221,8 +228,8 @@
 		right: 20px;
 		bottom: 56px;
 		padding: 12px 16px 10px;
-		background: #fffdf8ed;
-		box-shadow: 0 3px 16px #27241818;
+		background: color-mix(in srgb, var(--color-text-inverse) 93%, transparent);
+		box-shadow: 0 3px 16px color-mix(in srgb, var(--color-text) 9%, transparent);
 	}
 	.year-control label {
 		display: flex;
@@ -231,13 +238,13 @@
 		font-size: 10px;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: #615f54;
+		color: var(--color-text-muted);
 	}
 	.year-control strong {
 		font:
 			22px,
 			serif;
-		color: #a44735;
+		color: var(--color-primary);
 		letter-spacing: 0;
 	}
 	.year-control input {
@@ -245,13 +252,13 @@
 		width: 100%;
 		height: 16px;
 		margin: 7px 0 0;
-		accent-color: #a44735;
+		accent-color: var(--color-primary);
 		cursor: pointer;
 	}
 	.year-range {
 		display: flex;
 		justify-content: space-between;
-		color: #898579;
+		color: var(--color-text-muted);
 		font-size: 9px;
 	}
 	.popup {
@@ -259,8 +266,8 @@
 		left: 20px;
 		top: 20px;
 		padding: 22px 25px;
-		background: #fffdf8;
-		box-shadow: 0 5px 25px #29271e25;
+		background: var(--color-text-inverse);
+		box-shadow: 0 5px 25px color-mix(in srgb, var(--color-text) 15%, transparent);
 		max-width: 290px;
 	}
 	.popup h2 {
@@ -271,7 +278,7 @@
 	}
 	.popup p:last-child {
 		font-size: 12px;
-		color: #69675d;
+		color: var(--color-text-muted);
 	}
 	.close {
 		position: absolute;

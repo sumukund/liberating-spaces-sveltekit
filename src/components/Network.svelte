@@ -113,10 +113,10 @@
 			.join('line')
 			.attr('stroke-width', 1)
 			.attr('stroke', (d) => {
-				if (d.type === 'collaboration') return '#e11d48';
-				if (d.type === 'coalition') return '#7c3aed';
-				if (d.type === 'network-connection') return '#2563eb';
-				return '#a8a29e';
+				if (d.type === 'collaboration') return 'var(--color-secondary)';
+				if (d.type === 'coalition') return 'var(--color-primary-hover)';
+				if (d.type === 'network-connection') return 'var(--color-primary)';
+				return 'var(--color-text-muted)';
 			});
 
 		const node = svg
@@ -147,7 +147,7 @@
 			.append('circle')
 			.attr('r', (d) => (d.group === 'Organization' ? 13 : 8))
 			.attr('fill', (d) => color(d.group))
-			.attr('stroke', 'white')
+			.attr('stroke', 'var(--color-text-inverse)')
 			.attr('stroke-width', 1.5);
 
 		node
@@ -157,7 +157,7 @@
 			.attr('y', 4)
 			.attr('font-size', 12)
 			.attr('paint-order', 'stroke')
-			.attr('stroke', 'white')
+		.attr('stroke', 'var(--color-text-inverse)')
 			.attr('stroke-width', 3)
 			.attr('stroke-linejoin', 'round');
 

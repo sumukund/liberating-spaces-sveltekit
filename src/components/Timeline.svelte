@@ -101,12 +101,12 @@
 
 <style>
 	.timeline-section {
-		background: var(--color-lavender-veil);
-		color: #252922;
+		background: var(--color-surface);
+		color: var(--color-text);
 	}
 	.timeline-heading {
 		padding: 100px max(8vw, 24px) 65px;
-		border-top: 1px solid var(--color-lavender-veil);
+		border-top: 1px solid var(--color-border);
 	}
 	.timeline-heading h1 {
 		letter-spacing: -0.055em;
@@ -120,7 +120,7 @@
 		font:
 			16px/1.7 inherit,
 			serif;
-		color: #65645a;
+		color: var(--color-text-muted);
 		margin: 24px 0 0;
 	}
 	.timeline-layout {
@@ -135,9 +135,9 @@
 		position: sticky;
 		top: 15vh;
 		align-self: start;
-		background: #f4f0e8;
+		background: var(--color-surface);
 		margin: 0 0 15vh 5vw;
-		box-shadow: 0 5px 24px #29271e14;
+		box-shadow: 0 5px 24px color-mix(in srgb, var(--color-text) 8%, transparent);
 	}
 	.graphic-pane svg {
 		display: block;
@@ -146,16 +146,16 @@
 		overflow: visible;
 	}
 	.base-line {
-		stroke: #c7c0b3;
+		stroke: var(--color-border);
 		stroke-width: 2;
 	}
 	.tick {
-		stroke: #c7c0b3;
+		stroke: var(--color-border);
 		stroke-width: 1;
 	}
 	.graphic-pane circle {
-		fill: #bcb4a6;
-		stroke: #f4f0e8;
+		fill: var(--color-primary-hover);
+		stroke: var(--color-surface);
 		stroke-width: 3;
 		transition:
 			r 0.35s,
@@ -165,10 +165,10 @@
 		fill: var(--color-bg);
 	}
 	.graphic-pane circle.visited {
-		fill: #597968;
+		fill: var(--color-primary);
 	}
 	.year {
-		fill: #55564e;
+		fill: var(--color-text);
 		font:
 			600 12px inherit,
 			sans-serif;
@@ -179,7 +179,7 @@
 		bottom: 18px;
 		font-size: 9px;
 		letter-spacing: 0.16em;
-		color: #78766c;
+		color: var(--color-text-muted);
 	}
 	.graphic-caption span {
 		color: var(--color-bg);
@@ -194,7 +194,7 @@
 		flex-direction: column;
 		justify-content: center;
 		padding: 60px 8vw 60px 7vw;
-		border-bottom: 1px solid #d4ccbd;
+		border-bottom: 1px solid var(--color-border);
 		opacity: 0.52;
 		transition: opacity 0.35s;
 	}
@@ -228,7 +228,7 @@
 			width: 100%;
 			height: 32vh;
 			min-height: 220px;
-			box-shadow: 0 4px 14px #29271e14;
+			box-shadow: 0 4px 14px color-mix(in srgb, var(--color-text) 8%, transparent);
 		}
 		.narrative-pane {
 			padding: 0 8vw;

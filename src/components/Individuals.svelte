@@ -27,8 +27,8 @@
 		};
 	}
 
-	const MAIN_COLOR = '#4e79a7';
-	const SUB_COLOR = '#f28e2c';
+	const MAIN_COLOR = 'var(--color-primary)';
+	const SUB_COLOR = 'var(--color-secondary)';
 	const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 	// Main nodes are the people in individual_network_map.js; sub points are the
@@ -172,7 +172,7 @@
 				.selectAll('line')
 				.data(links, (link) => link.key)
 				.join('line')
-				.attr('stroke', (link) => (link.main ? '#94a3b8' : '#f5b97a'))
+				.attr('stroke', (link) => (link.main ? 'var(--color-primary-hover)' : 'var(--color-secondary)'))
 				.attr('stroke-width', (link) => (link.main ? 1.6 : 1.1))
 				.attr('stroke-opacity', 0.8);
 
@@ -185,7 +185,7 @@
 						.append('circle')
 						.attr('r', radius)
 						.attr('fill', (node) => (node.main ? MAIN_COLOR : SUB_COLOR))
-						.attr('stroke', 'white')
+					.attr('stroke', 'var(--color-text-inverse)')
 						.attr('stroke-width', 1.5);
 					group
 						.on('pointerenter', (event, node) => showHoverCard(event, node, graph))
@@ -209,7 +209,7 @@
 						.attr('class', 'toggle-sign')
 						.attr('text-anchor', 'middle')
 						.attr('dy', '0.35em')
-						.attr('fill', 'white')
+						.attr('fill', 'var(--color-text-inverse)')
 						.attr('font-size', 16)
 						.attr('font-weight', 'bold')
 						.attr('pointer-events', 'none');
@@ -219,9 +219,9 @@
 						.attr('x', radius({ main: true }) + 5)
 						.attr('dy', '0.35em')
 						.attr('font-size', 13)
-						.attr('fill', '#1f2937')
+						.attr('fill', 'var(--color-text)')
 						.attr('paint-order', 'stroke')
-						.attr('stroke', '#f3efe7')
+						.attr('stroke', 'var(--color-surface)')
 						.attr('stroke-width', 4)
 						.attr('stroke-linejoin', 'round')
 						.attr('pointer-events', 'none');
@@ -234,7 +234,7 @@
 				.selectAll('g.main')
 				.attr('aria-expanded', (node) => expanded.has(node.id))
 				.attr('aria-label', (node) => `${expanded.has(node.id) ? 'Hide' : 'Show'} ${node.name}'s connections`)
-				.call((group) => group.select('circle').attr('stroke', (node) => (expanded.has(node.id) ? '#1e3a5f' : 'white')).attr('stroke-width', (node) => (expanded.has(node.id) ? 3 : 1.5)))
+				.call((group) => group.select('circle').attr('stroke', (node) => (expanded.has(node.id) ? 'var(--color-primary-hover)' : 'var(--color-text-inverse)')).attr('stroke-width', (node) => (expanded.has(node.id) ? 3 : 1.5)))
 				.call((group) => group.select('.toggle-sign').text((node) => (expanded.has(node.id) ? '−' : '+')));
 
 			simulation.nodes(nodes);
@@ -307,34 +307,34 @@
 		top: 8px;
 		right: 8px;
 		padding: 6px 12px;
-		border: 1px solid #252922;
-		background: #f3efe7;
-		color: #252922;
+		border: 1px solid var(--color-text);
+		background: var(--color-surface);
+		color: var(--color-text);
 		font: inherit;
 		font-size: 12px;
 		cursor: pointer;
 	}
 	.hide-all:hover {
-		background: #252922;
-		color: #f3efe7;
+		background: var(--color-text);
+		color: var(--color-surface);
 	}
 	.hover-card {
 		position: absolute;
 		z-index: 2;
 		max-width: 220px;
 		padding: 12px 14px;
-		border: 1px solid #d6c8b4;
+		border: 1px solid var(--color-border);
 		border-radius: 10px;
-		background: #fffdf8;
-		box-shadow: 0 8px 24px #25292224;
+		background: var(--color-text-inverse);
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 14%, transparent);
 		pointer-events: none;
 	}
 	.hover-card strong, .hover-card span { display: block; }
-	.hover-card strong { color: #252922; }
-	.hover-card span { margin-top: 5px; font-size: 11px; color: #68665e; }
+	.hover-card strong { color: var(--color-text); }
+	.hover-card span { margin-top: 5px; font-size: 11px; color: var(--color-text-muted); }
 	.network-chart :global(g.main:focus-visible circle) {
 		outline: none;
-		stroke: #1e3a5f;
+		stroke: var(--color-primary-hover);
 		stroke-width: 3;
 	}
 	.network-chart :global(g.main:focus) {

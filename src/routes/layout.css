@@ -3,48 +3,52 @@
 @plugin '@tailwindcss/typography';
 
 @theme {
-    
+	--color-primary: #63adb0;
+	--color-primary-hover: #6487b0;
+	--color-secondary: #9e2491;
+	--color-bg: #b0d7c5;
+	--color-surface: #b2d5d7;
+	--color-border: #b1c3d9;
+	--color-text: #000000;
+	--color-text-muted: #63b08d;
+	--color-text-inverse: #ffffff;
 
-        --color-primary: #63adb0;
-        --color-primary-hover: #6487b0;
-        --color-secondary: #9e2491;
-
-        --color-bg: #b0d7c5;
-        --color-surface: #b2d5d7;
-        --color-border: #b1c3d9;
-
-        /* Typography */
-        --color-text: #000000;
-        --color-text-muted: #63b08d;
-        --color-text-inverse: #ffffff;
-    
+	--font-weight-thin: 100;
+	--font-weight-extralight: 200;
+	--font-weight-light: 300;
+	--font-weight-normal: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+	--font-weight-extrabold: 800;
+	--font-weight-black: 900;
 }
-        	@font-face {
-        	        font-family: 'Source Sans 3';
-        	        src: url('/fonts/SourceSans3-Regular.woff2') format('woff2'),
-        	                url('/fonts/SourceSans3-Regular.woff') format('woff'),
-                                url('/fonts/SourceSans3-Regular.ttf') format('truetype'),
-                                url('/fonts/SourceSans3-Regular.eot') format('embedded-opentype');
-        	        font-weight: 400;
-        	        font-style: normal;
-        	}
-                                                        	@font-face {
-                                                        	        font-family: 'Source Sans 3';
-                                                        	        src: url('/fonts/SourceSans3-Bold.woff2') format('woff2'),
-                                                        	                url('/fonts/SourceSans3-Bold.woff') format('woff'),
-                                                        	                url('/fonts/SourceSans3-Bold.ttf') format('truetype'),
-                                                        	                url('/fonts/SourceSans3-Bold.eot') format('embedded-opentype');
-                                                        	        font-weight: 800;
-                                                        	        font-style: bold;
-                                                                        font-size: xx-large
-                                                        	}
 
-                                @layer base {
-                                        h1 {
-                                                @apply text-4xl font-bold;
-                                        }
-                
-                                        h2 {
-                                                @apply text-2xl font-semibold;
-                                        }
-                                }
+@font-face {
+	font-family: 'Source Sans 3';
+	src: url('/fonts/SourceSans3-VariableFont_wght.ttf') format('truetype');
+	font-style: normal;
+	font-weight: 200 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Source Sans 3';
+	src: url('/fonts/SourceSans3-Italic-VariableFont_wght.ttf') format('truetype');
+	font-style: italic;
+	font-weight: 200 900;
+	font-display: swap;
+}
+
+@layer base {
+	html {
+		font-family: 'Source Sans 3', sans-serif;
+		font-weight: 400;
+	}
+	h1 {
+		@apply text-4xl font-bold;
+	}
+	h2 {
+		@apply text-2xl font-semibold;
+	}
+}

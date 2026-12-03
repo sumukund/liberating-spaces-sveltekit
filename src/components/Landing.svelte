@@ -7,6 +7,7 @@
 
 <section class="landing" aria-labelledby="landing-title">
 	<div class="hero">
+		<img class="landing-logo" src="/logo/LakeStreetArtists-Logo-2000px.png" alt="Lake Street Artists" />
 		<h1 id="landing-title">
 			How do we liberate a space?
 			<i>How do we democratize information?</i>
@@ -26,8 +27,9 @@
 		flex-direction: column;
 		justify-content: space-between;
 		background: var(--color-surface);
-		color: #1f1b24;
+		color: var(--color-text);
 	}
+	.landing-logo { display: block; width: min(340px, 70vw); height: auto; margin: 0 0 36px; }
 	.hero {
 		max-width: 1100px;
 		padding: clamp(56px, 10vh, 120px) clamp(16px, 7vw, 96px) 48px;
@@ -40,6 +42,6 @@
 	h1 i {
 		display: block;
 		margin-top: 0.12em;
-		color: var(--color-deep-space-blue);
+		color: var(--color-primary-hover);
 	}
 </style>

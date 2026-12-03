@@ -160,7 +160,7 @@
 <style>
 	.list-column {
 		min-width: 0;
-		background: var(--color-lavender-veil);
+		background: var(--color-surface);
 	}
 	.intro {
 		min-height: 570px;
@@ -179,26 +179,26 @@
 			16px/1.65,
 			serif;
 		max-width: 360px;
-		color: #5a594f;
+		color: var(--color-text-muted);
 		margin: 28px 0;
 	}
 	.add-place {
 		display: inline-block;
 		padding: 10px 16px;
-		background: var(--color-deep-space-blue);
-		color: #fffdf8;
+		background: var(--color-primary-hover);
+		color: var(--color-text-inverse);
 		font-size: 12px;
 		letter-spacing: 0.06em;
 		text-decoration: none;
 	}
 	.add-place:hover,
 	.add-place:focus-visible {
-		background: var(--color-indigo-velvet);
+		background: var(--color-primary);
 	}
 	.scroll-cue {
 		position: absolute;
 		bottom: 34px;
-		color: #626258;
+		color: var(--color-text-muted);
 		text-decoration: none;
 		font-size: 9px;
 		letter-spacing: 0.16em;
@@ -226,14 +226,14 @@
 		font:
 			17px/1.7,
 			serif;
-		color: #65645a;
+		color: var(--color-text-muted);
 		max-width: 410px;
 		margin: 0;
 	}
 	.chapter-count {
 		font-size: 9px;
 		letter-spacing: 0.16em;
-		color: var(--color-deep-space-blue);
+		color: var(--color-primary-hover);
 		margin-top: 34px;
 	}
 	@media (max-width: 760px) {

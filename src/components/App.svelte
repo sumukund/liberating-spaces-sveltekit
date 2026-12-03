@@ -22,6 +22,17 @@
 </script>
 
 <nav class="navbar">
+	<a
+		class="brand"
+		href="/"
+		aria-label="Lake Street Artists home"
+		onclick={(event) => {
+			event.preventDefault();
+			navigate('home');
+		}}
+	>
+		<img src="/logo/LakeStreetArtists-Logo-2000px.png" alt="Lake Street Artists" />
+	</a>
 	{#each pages as page (page.id)}
 		<button
 			type="button"
@@ -65,22 +76,25 @@
 <style>
 	.navbar {
 		display: flex;
-		justify-content: center;
-		background:var(--color-bg);
+		align-items: center;
+		justify-content: space-between;
+		background: var(--color-bg);
 		padding: 1rem;
 	}
+	.brand { display: inline-flex; align-items: center; }
+	.brand img { display: block; width: 150px; max-height: 46px; object-fit: contain; }
 	.navbar button {
 		margin: 0 1rem;
 		padding: 0.5rem 1rem;
-		color: var(--color-text-inverse);
-		background:var(--color-bg);
-		border: 1px solid var(--color-text-inverse);
+		color: var(--color-text);
+		background: var(--color-bg);
+		border: 1px solid var(--color-border);
 		cursor: pointer;
 	}
 	.navbar button:hover,
 	.navbar button.active {
-		background: var(--color-text-inverse);
-		color:var(--color-bg);
+		background: var(--color-primary);
+		color: var(--color-text-inverse);
 	}
 	.network-page { max-width: 1000px; margin: auto; padding: 32px 16px 64px; }
 	.network-page h2 {letter-spacing: -0.02em; margin: 24px 0 8px; }
@@ -90,8 +104,8 @@
 	.dot-sub { background: var(--color-primary-hover);}
 	@media (max-width: 520px) { .navbar { flex-wrap: wrap; padding: 0.75rem 0.5rem; } .navbar button { margin: 0 0.25rem; padding: 0.5rem 0.65rem; } }
 :global(*) { box-sizing: border-box; }
-	:global(html) { scroll-behavior: smooth; background: var(--color-text-inverse); }
-	:global(body) { margin: 0; color:var(--color-bg); }
+	:global(html) { scroll-behavior: smooth; background: var(--color-surface); }
+	:global(body) { margin: 0; color: var(--color-text); }
 	.network { max-width: 928px; max-height: auto; margin: auto; display: flex; background:  var(--color-text-inverse);  }
 
 	.map-page { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 40% 60%; align-items: stretch; background: var(--color-text-inverse); }
