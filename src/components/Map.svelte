@@ -164,11 +164,8 @@
 				id="map-year"
 				type="range"
 				min="1995"
-<<<<<<< HEAD
 				max="2026"
-=======
 				max={currentYear}
->>>>>>> 12ca42b12e5e69ec1f683016ca37adcb4548e4d6
 				step="1"
 				value={year}
 				oninput={(event) => activeYear.set(Number(event.currentTarget.value))}
