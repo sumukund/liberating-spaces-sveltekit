@@ -69,19 +69,25 @@ All new map data comes through the project's Google Form and its linked Google S
 
 The site re-reads the sheet every 30 seconds, and again whenever the browser tab is reopened. Form questions are matched to map fields by their wording (case-insensitive):
 
-| Map field | Question wording that matches |
-| --- | --- |
-| Name | "Name", "Title", "Name of the place" |
-| Type | contains "type" or "category". Use the map's existing values as choices: Mural, Installation, Performance, Event, Art Organization, Gallery, Cultural Organization, Community Center, Exhibition, Sculpture, Entertainment, Market, Store |
-| Address | contains "address", "location", or "where" |
-| Year | contains "year" or "when" (the first four-digit year in the answer is used) |
-| Description | contains "describe", "about", or "tell us" |
-| Artist | contains "artist" or "creator" |
-| Latitude / Longitude | optional. When blank, the address is looked up with Mapbox geocoding. |
+| Map field            | Question wording that matches                                                                                                                                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                 | "Name", "Title", "Name of the place"                                                                                                                                                                                                      |
+| Type                 | contains "type" or "category". Use the map's existing values as choices: Mural, Installation, Performance, Event, Art Organization, Gallery, Cultural Organization, Community Center, Exhibition, Sculpture, Entertainment, Market, Store |
+| Address              | contains "address", "location", or "where"                                                                                                                                                                                                |
+| Year                 | contains "year" or "when" (the first four-digit year in the answer is used)                                                                                                                                                               |
+| Description          | contains "describe", "about", or "tell us"                                                                                                                                                                                                |
+| Artist               | contains "artist" or "creator"                                                                                                                                                                                                            |
+| Latitude / Longitude | optional. When blank, the address is looked up with Mapbox geocoding.                                                                                                                                                                     |
 
 A row is skipped (with a console warning) if it has no coordinates and Mapbox can't find its address. With the shared-link option, Google drops answers whose type doesn't match the rest of the column (for example "around 2019" in a column of years), so use number validation on the Year question.
 
 **Privacy:** anyone can read a shared or published sheet. Don't collect email addresses or other personal information in this form. Columns such as Timestamp, Email, and "Your name" are never shown on the map, but they can still be read from the sheet itself.
+
+## Live people network
+
+The People graph reads the Firebase Realtime Database `submissions` path. Set `FIREBASE_DB_URL` to the database URL and `DATABASE_SECRET` to the token accepted by the database rules in `.env`, then restart the dev server. The stream updates in real time when a form response is added or edited. Each submission's `name` is a person node and each value in `collaborators` creates a link. Collaborator names that also have submissions connect to those person nodes.
+
+These `VITE_` values are included in the browser bundle. Use a read-only token and database rules that permit reads only for the intended public data. Do not put an administrative credential or database secret in these settings.
 
 Timeline entries are in `src/components/timeline-data.js`. Add entries using the same `date`, `label`, and `description` fields.
 

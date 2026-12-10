@@ -2,7 +2,6 @@
 <script lang="ts">
 	import List from './List.svelte';
 	import Map from './Map.svelte';
-	import Network from './Network.svelte';
 	import Individuals from './Individuals.svelte';
 	import Landing from './Landing.svelte';
 	type Page = 'home' | 'map' | 'network' | 'about';
@@ -53,15 +52,15 @@
 </div>
 {:else if currentPage === 'network'}
 	<div class="page-content network-page">
-		<section aria-labelledby="org-network-title">
-			<h2 id="org-network-title">Organizations</h2>
-			<Network />
-		</section>
+		<!-- <section aria-labelledby="org-network-title">
+			 <h2 id="org-network-title">Organizations</h2>
+			<Network /> 
+		</section> -->
 		<section aria-labelledby="people-network-title">
 			<h2 id="people-network-title">People</h2>
 			<p class="network-hint">
-				Click a <span class="dot dot-main"></span> blue node to show that person's top 8
-				connections. Hover over an <span class="dot dot-sub"></span> orange dot to see a name.
+				Click a <span class="dot dot-main"></span> node to show that person's top 8
+				connections. Hover over an <span class="dot dot-sub"></span> dot to see a name.
 			</p>
 			<Individuals />
 		</section>
