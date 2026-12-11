@@ -51,18 +51,47 @@
 
 </div>
 {:else if currentPage === 'network'}
-	<div class="page-content network-page">
+	<div class="page-content mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
 		<!-- <section aria-labelledby="org-network-title">
 			 <h2 id="org-network-title">Organizations</h2>
 			<Network /> 
 		</section> -->
-		<section aria-labelledby="people-network-title">
-			<h2 id="people-network-title">People</h2>
-			<p class="network-hint">
-				Click a <span class="dot dot-main"></span> node to show that person's top 8
-				connections. Hover over an <span class="dot dot-sub"></span> dot to see a name.
-			</p>
-			<Individuals />
+		<section aria-labelledby="people-network-title" class="space-y-6">
+			<div class="max-w-3xl space-y-4">
+				<h2 id="people-network-title" class="m-0 text-3xl font-medium tracking-tight md:text-4xl">
+					Network Mapping
+				</h2>
+				<div class="space-y-4 text-base leading-relaxed md:text-lg">
+					<p>
+						Artists can feel alone or uncertain about the creative and practical processes relevant to their field. This map helps make visible the relationships and support networks among artists along Lake Street.
+					</p>
+					<p>
+						Share your name, artistic practice, and age range to help us understand the experiences of artists in our community.
+					</p>
+					<p>
+						You can also name up to eight colleagues, collaborators, or sounding boards. They can be anyone who supports your creative practice, from family members and mentors to supervisors. We’re interested in the networks of care and collaboration we build together.
+					</p>
+					<p>
+						Thank you for contributing. Your responses will help us identify patterns and where our community needs more resources, time, and effort.
+					</p>
+				</div>
+				<a
+					class="inline-flex min-h-11 items-center justify-center bg-[var(--color-primary-hover)] px-5 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary-hover)]"
+					href="https://docs.google.com/forms/d/e/1FAIpQLSeHmTNmcSwAjf_1EIZmzlKu01iTSFlQJ3-USf8ljupngD3mQA/viewform"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Share your information
+				</a>
+			</div>
+
+			<div class="max-w-5xl pt-2">
+				<p class="mb-3 text-sm leading-relaxed text-[var(--color-primary-hover)]">
+					Node colors show artists’ age ranges. Artists with similar practices are drawn closer together.
+					Click an artist node to show their top eight connections; hover over a collaborator node to see a name.
+				</p>
+				<Individuals />
+			</div>
 		</section>
 	</div>
 {:else if currentPage === 'about'}
@@ -95,12 +124,6 @@
 		background: var(--color-primary);
 		color: var(--color-text-inverse);
 	}
-	.network-page { max-width: 1000px; margin: auto; padding: 32px 16px 64px; }
-	.network-page h2 {letter-spacing: -0.02em; margin: 24px 0 8px; }
-	.network-hint { font-size: 13px; line-height: 1.6; color: var(--color-primary-hover); margin: 0 0 8px; }
-	.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
-	.dot-main { background: var(--color-primary);}
-	.dot-sub { background: var(--color-primary-hover);}
 	@media (max-width: 520px) { .navbar { flex-wrap: wrap; padding: 0.75rem 0.5rem; } .navbar button { margin: 0 0.25rem; padding: 0.5rem 0.65rem; } }
 :global(*) { box-sizing: border-box; }
 	:global(html) { scroll-behavior: smooth; background: var(--color-surface); }

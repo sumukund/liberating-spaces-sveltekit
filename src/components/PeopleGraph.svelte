@@ -8,6 +8,12 @@
 	let expandedCount = $state(0);
 	let hoverCard = $state(null);
 	let collapseHandler;
+	let ageRanges = $derived(
+		[...new Set(people.map((person) => person.ageRange?.trim() || 'Not provided'))].sort((a, b) =>
+			a.localeCompare(b, undefined, { numeric: true })
+		)
+	);
+	const ageColor = d3.scaleOrdinal(d3.schemeTableau10);
 	const collapseAll = () => collapseHandler?.();
 	function showHoverCard(event, node, graph) {
 		const bounds = container.getBoundingClientRect();
@@ -27,13 +33,35 @@
 		};
 	}
 
-	const MAIN_COLOR = 'var(--color-primary)';
 	const SUB_COLOR = 'var(--color-secondary)';
 	const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
+	// Edit these groups to decide which practice terms count as similar.
+	// The first value is the shared term; the remaining values are its synonyms.
+	const PRACTICE_TERM_GROUPS = [
+		['technology', 'tech', 'technologies', 'technologist', 'technologists', 'technological', 'digital'],
+		['media', 'multimedia', 'film', 'video', 'cinema'],
+		['dance', 'dancer', 'dancers', 'choreography', 'choreographer', 'choreographers'],
+		['music', 'musician', 'musicians', 'musical'],
+		['performance', 'theatre', 'theater', 'performer', 'performers', 'performing'],
+		['photography', 'photo', 'photograph', 'photographer', 'photographers']
+	];
+	const PRACTICE_TERM_LOOKUP = new Map(
+		PRACTICE_TERM_GROUPS.flatMap(([sharedTerm, ...terms]) =>
+			[sharedTerm, ...terms].map((term) => [term, sharedTerm])
+		)
+	);
+	function practiceWords(practices) {
+		return new Set(
+			practices
+				.join(' ')
+				.toLowerCase()
+				.match(/[a-z]+/g)
+				?.map((word) => PRACTICE_TERM_LOOKUP.get(word) ?? word)
+				.filter((word) => word.length > 2 && !['artist', 'arts', 'creative', 'practice'].includes(word)) ?? []
+		);
+	}
 	// Main nodes are the submitted people; sub points are their named collaborators.
 	// A name that matches another submitted person links to that person's node.
-	// links the two main nodes instead of creating a sub point.
 	function toGraph(people) {
 		const idByKey = new Map();
 		for (const person of people) {
@@ -45,7 +73,16 @@
 		const nodes = new Map();
 		const links = [];
 		const linkKeys = new Set();
-		for (const person of people) nodes.set(person.id, { id: person.id, name: person.name, main: true });
+		for (const person of people) {
+			const artisticPractice = person.artisticPractice ?? [];
+			nodes.set(person.id, {
+				id: person.id,
+				name: person.name,
+				main: true,
+				ageRange: person.ageRange?.trim() || 'Not provided',
+				practiceWords: practiceWords(artisticPractice)
+			});
+		}
 		for (const person of people) {
 			for (const friendName of person.top8 ?? []) {
 				const id = resolveId(friendName);
@@ -62,11 +99,38 @@
 
 	onMount(() => {
 		const graph = toGraph(people);
+		ageColor.domain(ageRanges);
 		const expanded = new Set();
 		const width = 928;
 		const height = 680;
 		const radius = (node) => (node.main ? 13 : 5);
 		const labelWidth = (node) => (node.main ? node.name.length * 7.9 + 18 : 0);
+		const practiceLinks = [];
+		const artists = graph.nodes.filter((node) => node.main);
+		const practiceGroups = new Map();
+		for (const artist of artists) {
+			for (const word of artist.practiceWords) {
+				if (!practiceGroups.has(word)) practiceGroups.set(word, []);
+				practiceGroups.get(word).push(artist);
+			}
+		}
+		const practiceLinkKeys = new Set();
+		for (const group of practiceGroups.values()) {
+			// A sparse ring keeps similarly tagged artists near one another without
+			// adding a visible edge or a dense all-to-all force.
+			for (let i = 0; i < group.length; i += 1) {
+				for (const offset of [1, 2]) {
+					if (group.length <= offset) continue;
+					const a = group[i].id;
+					const b = group[(i + offset) % group.length].id;
+					const key = [a, b].sort().join('::');
+					if (a !== b && !practiceLinkKeys.has(key)) {
+						practiceLinkKeys.add(key);
+						practiceLinks.push({ source: a, target: b });
+					}
+				}
+			}
+		}
 		// Start the main nodes on a ring around the center rather than in a corner.
 		graph.nodes
 			.filter((node) => node.main)
@@ -97,6 +161,10 @@
 					.id((node) => node.id)
 					.distance((link) => (link.main ? 150 : 48))
 					.strength((link) => (link.main ? 0.25 : 0.9))
+			)
+			.force(
+				'practice-clusters',
+				d3.forceLink(practiceLinks).id((node) => node.id).distance(105).strength(0.22)
 			)
 			.force('charge', d3.forceManyBody().strength((node) => (node.main ? -900 : -70)))
 			.force('x', d3.forceX(width / 2).strength(0.04))
@@ -184,7 +252,7 @@
 					group
 						.append('circle')
 						.attr('r', radius)
-						.attr('fill', (node) => (node.main ? MAIN_COLOR : SUB_COLOR))
+						.attr('fill', (node) => (node.main ? ageColor(node.ageRange) : SUB_COLOR))
 					.attr('stroke', 'var(--color-text-inverse)')
 						.attr('stroke-width', 1.5);
 					group
@@ -284,6 +352,19 @@
 </script>
 
 <div class="network-chart">
+	<div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" role="group" aria-label="Network map legend">
+		<strong class="font-semibold">Artist age range</strong>
+		{#each ageRanges as ageRange (ageRange)}
+			<span class="inline-flex items-center gap-1.5">
+				<span class="size-3 rounded-full border border-white" style={`background-color: ${ageColor(ageRange)}`}></span>
+				{ageRange}
+			</span>
+		{/each}
+		<span class="inline-flex items-center gap-1.5">
+			<span class="size-3 rounded-full border border-white" style={`background-color: ${SUB_COLOR}`}></span>
+			Collaborator
+		</span>
+	</div>
 	{#if hoverCard}
 		<div class="hover-card" style:left="{hoverCard.x}px" style:top="{hoverCard.y}px" aria-hidden="true">
 			<strong>{hoverCard.name}</strong>

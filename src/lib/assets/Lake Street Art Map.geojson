@@ -153,7 +153,7 @@
       "type": "Feature",
       "properties": {
         "Name": "Confluence Studio",
-        "description": "Type: Art Organization<br>Still there?: Present<br>Address: 3032 Minnehaha Ave, Minneapolis, MN 55406",
+        "description": "",
         "visibility": "-1",
         "Artist": "",
         "YearStarted": "2020",
@@ -174,7 +174,7 @@
       "type": "Feature",
       "properties": {
         "Name": "Life Born of Fire",
-        "description": "Type: Event<br>Still there?: Past<br>Address: 3032 Minnehaha Ave, Minneapolis, MN 55406",
+        "description": "",
         "visibility": "-1",
         "Artist": "Pangea",
         "YearStarted": "2022",
@@ -426,11 +426,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 721 W Lake Street, Minneapolis, MN 55408",
+        "description": "Bill's Imported Foods",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Fatima Camara",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "721 W Lake Street, Minneapolis, MN 55408",
         "Type": "Installation",
         "Image": ""
@@ -447,11 +447,32 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 821 W Lake St, Minneapolis, MN 55408",
+        "description": "Moon Palace Books",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Michael Kleber-Diggs, Tish Jones, Shá Cage, Louis Alemayehu, Ellen Marie Hinchcliffe",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
+"Address": "3032 Minnehaha Ave, Minneapolis, MN 55406",
+        "Type": "Installation",
+        "Image": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.23651,
+          44.94623
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Name": "Poetry in the Windows/Pangea",
+        "description": "Lake & Bryant Cafe",
+        "visibility": "-1",
+        "Artist": "Arleta Little",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "821 W Lake St, Minneapolis, MN 55408",
         "Type": "Installation",
         "Image": ""
@@ -468,11 +489,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 1522 E Lake St, Minneapolis, MN 55407",
+        "description": "La Mexicana",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Louis Alemayhu",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "1522 E Lake St, Minneapolis, MN 55407",
         "Type": "Installation",
         "Image": ""
@@ -489,11 +510,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 1601 E Lake St, Minneapolis, MN 55407",
+        "description": "Ingebretsen's Scandinavian Gifts ",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Anthony Ceballos ",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "1601 E Lake St, Minneapolis, MN 55407",
         "Type": "Installation",
         "Image": ""
@@ -510,11 +531,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 1703 E Lake St, Minneapolis, MN 55407",
+        "description": "Pasteleria Gama",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Marcie Rendon",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "1703 E Lake St, Minneapolis, MN 55407",
         "Type": "Installation",
         "Image": ""
@@ -531,11 +552,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 1821 E Lake St, Minneapolis, MN 55407",
+        "description": "Taqueria El primo 2 ",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "May Lee Yang",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "1821 E Lake St, Minneapolis, MN 55407",
         "Type": "Installation",
         "Image": ""
@@ -552,11 +573,11 @@
       "type": "Feature",
       "properties": {
         "Name": "Poetry in the Windows/Pangea",
-        "description": "Type: Installation<br>Still there?: Past<br>Address: 3016 Minnehaha Ave, Minneapolis, MN 55406",
+        "description": "The Hub Bike Co-op ",
         "visibility": "-1",
-        "Artist": "",
-        "YearStarted": "",
-        "YearCompleted": "",
+        "Artist": "Sagirah Shahid",
+        "YearStarted": "2022",
+        "YearCompleted": "2023",
         "Address": "3016 Minnehaha Ave, Minneapolis, MN 55406",
         "Type": "Installation",
         "Image": ""
@@ -1707,7 +1728,7 @@
       "type": "Feature",
       "properties": {
         "Name": "Untitled / Ingebretsen's",
-        "description": "Artist: Judith Nelson Kjervlad, 2019<br>Address: 1601 E Lake St, Minneapolis, MN 55407",
+        "description": "Mural",
         "visibility": "-1",
         "Artist": "Judith Nelson Kjervlad",
         "YearStarted": "2019",
