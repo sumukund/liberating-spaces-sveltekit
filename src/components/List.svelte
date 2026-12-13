@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
-	import lakeStreetRaw from '#lib/assets/Lake Street Art Map.geojson?raw';
-	import { activeChapter, activePlaces, focusPlace, selectedPlace } from './stores.js';
-	import { formPlaces, googleFormUrl, watchFormPlaces } from '../lib/googleSheet.js';
+	import { activeChapter, activePlaces, focusPlace, mapDataError, selectedPlace } from './stores.js';
+	import { loadMapPoints } from '../lib/firebaseMap.js';
+	import { googleFormUrl } from '../lib/googleSheet.js';
 
 	type Place = {
 		type: 'Feature';
@@ -18,12 +18,7 @@
 			_source?: string;
 		};
 	};
-	const source = JSON.parse(lakeStreetRaw) as {
-		features: Place[];
-	};
-	// The bundled GeoJSON plus responses submitted through the Google Form.
-	let sheetPlaces = $state.raw<Place[]>([]);
-	let places = $derived([...source.features, ...sheetPlaces]);
+	let places = $state.raw<Place[]>([]);
 	// Customize chapter copy and category matching here. The active chapter controls Map.svelte.
 	const chapters = [
 		{
@@ -82,7 +77,6 @@
 	let listElement: HTMLElement;
 	let search = $state('');
 	let typeFilter = $state('All types');
-	let statusFilter = $state('All statuses');
 	let types = $derived([
 		'All types',
 		...new Set(places.map((p) => p.properties.Type).filter(Boolean))
@@ -108,10 +102,17 @@
 		focusPlace.set(place);
 	}
 	onMount(() => {
-		const stopSheet = watchFormPlaces((error) =>
-			console.error('Unable to load Google Form responses:', error)
-		);
-		const stopSheetStore = formPlaces.subscribe((items) => (sheetPlaces = items as Place[]));
+		let cancelled = false;
+		void loadMapPoints()
+			.then((items) => {
+				if (cancelled) return;
+				places = items as Place[];
+				mapDataError.set(items.length ? '' : 'Firebase returned no valid map points.');
+			})
+			.catch((error) => {
+				console.error('Unable to load Firebase map points:', error);
+				if (!cancelled) mapDataError.set(`Unable to load map points: ${error.message ?? error}`);
+			});
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries)
@@ -124,9 +125,8 @@
 			.querySelectorAll<HTMLElement>('[data-chapter]')
 			.forEach((el) => observer.observe(el));
 		return () => {
+			cancelled = true;
 			observer.disconnect();
-			stopSheet();
-			stopSheetStore();
 		};
 	});
 </script>
@@ -137,6 +137,7 @@
 		<p class="intro-copy">
 			A map of the art, gathering places, and cultural spaces that make up the Lake Street corridor.
 		</p>
+		{#if $mapDataError}<p role="alert" class="map-data-error">{$mapDataError}</p>{/if}
 		{#if googleFormUrl}
 			<a class="add-place" href={googleFormUrl} target="_blank" rel="noopener noreferrer"
 				>Add a place to the map ↗</a

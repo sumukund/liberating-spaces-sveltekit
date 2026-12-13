@@ -3,19 +3,10 @@
 	import type { GeoJSONSource, Map as MapboxMapInstance } from 'mapbox-gl';
 	import 'mapbox-gl/dist/mapbox-gl.css';
 	import { activeChapter, activePlaces, activeYear, currentYear, focusPlace, selectedPlace } from './stores.js';
-
 	type Place = {
 		type: 'Feature';
 		geometry: { type: 'Point'; coordinates: [number, number] };
-		properties: {
-			Name: string;
-			Type: string;
-			Address: string;
-			description: string;
-			YearStarted?: string | number;
-			YearCompleted?: string | number;
-			_index?: number;
-		};
+		properties: Record<string, unknown> & { Name?: string; Type?: string; Address?: string; Artist?: string; Image?: string; YearStarted?: string | number };
 	};
 	let mapElement: HTMLDivElement;
 	let map: MapboxMapInstance;
@@ -161,6 +152,9 @@
 					>×</button
 				>
 				<h2>{selected.properties.Name}</h2>
+				<p>{selected.properties.Artist}</p>
+				{#if selected.properties.YearStarted}<p>{selected.properties.YearStarted}</p>{/if}
+				{#if selected.properties.Image}<img src={selected.properties.Image} alt={selected.properties.Name ?? 'Map point'} />{/if}
 				<p>{selected.properties.Address}</p>
 			</article>{/if}
 		<div class="year-control">

@@ -4,13 +4,12 @@
 	import Map from './Map.svelte';
 	import Individuals from './Individuals.svelte';
 	import Landing from './Landing.svelte';
+	import EightBuckets from './EightBuckets.svelte';
 	type Page = 'home' | 'map' | 'network' | 'about';
 	const pages: { id: Page; label: string }[] = [
 		{ id: 'home', label: 'Home' },
 		{ id: 'map', label: 'Map' },
-		{ id: 'network', label: 'Network' },
-		{ id: 'about', label: 'About' }
-	];
+		{ id: 'network', label: 'Network' }	];
 	// The landing page is always the first page a visitor sees.
 	let currentPage = $state<Page>('home');
 
@@ -44,6 +43,7 @@
 
 {#if currentPage === 'home'}
 	<Landing onnavigate={navigate} />
+	<EightBuckets />
 {:else if currentPage === 'map'}
 <div class="map-page">
 	<section class="pane list-pane"><List /></section>
@@ -94,11 +94,7 @@
 			</div>
 		</section>
 	</div>
-{:else if currentPage === 'about'}
-	<div class="page-content">
-		<h1>About Us</h1>
-		<p>Learn more about our mission and values.</p>
-	</div>
+
 {/if}
 
 <style>
@@ -129,6 +125,7 @@
 	:global(html) { scroll-behavior: smooth; background: var(--color-surface); }
 	:global(body) { margin: 0; color: var(--color-text); }
 	.network { max-width: 928px; max-height: auto; margin: auto; display: flex; background:  var(--color-text-inverse);  }
+	.buckets-page { width: 100%; }
 
 	.map-page { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 40% 60%; align-items: stretch; background: var(--color-text-inverse); }
 	.pane { min-width: 0; }
