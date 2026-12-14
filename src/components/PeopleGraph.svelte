@@ -25,6 +25,7 @@
 		const listedByName = graph.nodes.find((candidate) => candidate.id === listedBy)?.name;
 		hoverCard = {
 			name: node.name,
+			artisticPractice: node.artisticPractice,
 			detail: node.main
 				? `${neighbors.length} listed connection${neighbors.length === 1 ? '' : 's'}`
 				: listedByName ? `Listed by ${listedByName}` : 'Listed connection',
@@ -39,8 +40,10 @@
 		['technology', 'tech', 'technologies', 'technologist', 'technologists', 'technological', 'digital'],
 		['media', 'multimedia', 'film', 'video', 'cinema'],
 		['dance', 'dancer', 'dancers', 'choreography', 'choreographer', 'choreographers'],
-		['music', 'musician', 'musicians', 'musical'],
+		['music', 'musician', 'musicians', 'musical', 'singer'],
 		['performance', 'theatre', 'theater', 'performer', 'performers', 'performing'],
+		['actor', 'actors', 'acting', 'playwright', 'playwrights', 'improv', 'comedy'],
+		['writing', 'writer', 'writers', 'poetry', 'poet', 'poets'],
 		['photography', 'photo', 'photograph', 'photographer', 'photographers']
 	];
 	const PRACTICE_TERM_LOOKUP = new Map(
@@ -78,6 +81,7 @@
 				name: person.name,
 				main: true,
 				ageRange: person.ageRange?.trim() || 'Not provided',
+				artisticPractice: artisticPractice,
 				practiceWords: practiceWords(artisticPractice)
 			});
 		}
@@ -374,6 +378,7 @@
 	{#if hoverCard}
 		<div class="hover-card" style:left="{hoverCard.x}px" style:top="{hoverCard.y}px" aria-hidden="true">
 			<strong>{hoverCard.name}</strong>
+			<span>{hoverCard.artisticPractice.join(', ')}</span>
 			<span>{hoverCard.detail}</span>
 		</div>
 	{/if}
