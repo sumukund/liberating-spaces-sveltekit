@@ -16,7 +16,7 @@ function toPeople(data) {
 	return Object.entries(data)
 		.filter(([, entry]) => entry && typeof entry === 'object')
 		.map(([id, entry]) => ({
-			id: `firebase-${id}`,
+			id: `firebase${id}`,
 			name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : 'Anonymous',
 			top8: asList(entry.collaborators),
 			artisticPractice: asList(entry.artisticPractice),

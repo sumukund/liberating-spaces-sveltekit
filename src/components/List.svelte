@@ -137,6 +137,14 @@
 		<p class="intro-copy">
 			A map of the art, gathering places, and cultural spaces that make up the Lake Street corridor.
 		</p>
+		<a
+					class="inline-flex min-h-11 items-center justify-center bg-[var(--color-primary-hover)] px-5 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary-hover)]"
+					href="https://docs.google.com/forms/d/e/1FAIpQLScSoyYU80aO6Yjo1LMOqIdeZ2gnS2bkjYrCPhGB09Z60q2bRQ/viewform?usp=dialog"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Add your points to the map!
+				</a>
 		{#if $mapDataError}<p role="alert" class="map-data-error">{$mapDataError}</p>{/if}
 		{#if googleFormUrl}
 			<a class="add-place" href={googleFormUrl} target="_blank" rel="noopener noreferrer"

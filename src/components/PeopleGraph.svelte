@@ -35,8 +35,6 @@
 
 	const SUB_COLOR = 'var(--color-secondary)';
 	const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-	// Edit these groups to decide which practice terms count as similar.
-	// The first value is the shared term; the remaining values are its synonyms.
 	const PRACTICE_TERM_GROUPS = [
 		['technology', 'tech', 'technologies', 'technologist', 'technologists', 'technological', 'digital'],
 		['media', 'multimedia', 'film', 'video', 'cinema'],

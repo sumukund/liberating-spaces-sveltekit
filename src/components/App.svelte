@@ -42,8 +42,7 @@
 </nav>
 
 {#if currentPage === 'home'}
-	<Landing onnavigate={navigate} />
-	<EightBuckets />
+	<EightBuckets onnavigate={navigate} />
 {:else if currentPage === 'map'}
 <div class="map-page">
 	<section class="pane list-pane"><List /></section>
