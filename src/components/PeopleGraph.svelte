@@ -151,7 +151,9 @@
 		const nodeLayer = svg.append('g');
 
 		const simulation = d3
-			.forceSimulation()
+			// Initialize with all primary artists before registering their practice
+			// links; forceLink resolves those IDs as soon as the force is attached.
+			.forceSimulation(artists)
 			.force(
 				'link',
 				d3
@@ -222,7 +224,13 @@
 		function update(origin) {
 			expandedCount = expanded.size;
 			const nodes = graph.nodes.filter(isNodeVisible);
-			const links = graph.links.filter(isLinkVisible);
+			const visibleNodeIds = new Set(nodes.map((node) => node.id));
+			// D3 forceLink mutates source/target from IDs into node objects. Give it
+			// fresh link records for each update, and skip stale/dangling Firebase refs.
+			const links = graph.links
+				.filter(isLinkVisible)
+				.filter((link) => visibleNodeIds.has(link.a) && visibleNodeIds.has(link.b))
+				.map((link) => ({ ...link, source: link.a, target: link.b }));
 			// Newly revealed sub points start on the node that was clicked and spread out from it.
 			for (const node of nodes) {
 				if (!node.main && !node.shown && origin) {
